@@ -57,6 +57,12 @@ function Project({ item, onOpen }) {
         )}
       </div>
       {item.facts && <dl className="facts">{item.facts.map(([n, t]) => <div key={n}><dt>{t}</dt><dd>{n}</dd></div>)}</dl>}
+      {item.video && (
+        <figure className="video">
+          <video src={item.video.src} poster={item.video.poster} controls playsInline preload="metadata" />
+          <figcaption>The amplifier playing music through its speaker.</figcaption>
+        </figure>
+      )}
       {item.demo && <PulseDemo />}
     </article>
   )

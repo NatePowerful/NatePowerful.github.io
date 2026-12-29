@@ -2,11 +2,19 @@
 const files = import.meta.glob('./photos/*.webp', { eager: true, import: 'default' })
 const photo = (name, alt, caption = alt) => ({ src: files[`./photos/${name}.webp`], alt, caption })
 
+// Put the amplifier video at src/video/class-d.mp4 and it appears on the Class-D project.
+const clips = import.meta.glob('./video/class-d.mp4', { eager: true, import: 'default' })
+export const amplifierVideo = clips['./video/class-d.mp4'] ?? null
+
 export const photos = {
   headshot: photo('headshot', 'Nathaniel Crosse'),
   portrait: photo('portrait', 'Nathaniel Crosse in a black suit, seated outdoors', 'Nathaniel Crosse.'),
   panel: photo('panel', 'Three panelists seated on a stage', 'A panel discussion on stage.'),
   beyaGroup: photo('beya-group', 'Four students in business attire', 'With fellow students at BEYA, 2026.'),
+  pepcoField: photo('pepco-field', 'Nathaniel in a hard hat and safety glasses beside large electrical equipment', 'On site during my PEPCO internship.'),
+  pepcoIntern: photo('pepco-intern', 'Nathaniel in front of a PEPCO Holdings internship banner', 'The PEPCO Holdings internship program, 2025.'),
+  gskTeam: photo('gsk-team', 'Nine coworkers standing together in an office', 'With the team at GSK, 2024.'),
+  poster: photo('class-d-poster', 'Class-D amplifier and speaker on a table'),
   ieeeLogo: photo('ieee-logo', 'IEEE Howard University logo'),
   built: photo('switch-built', 'Assembled green floating-switch circuit board', 'The finished floating-switch board. I soldered every part on three of these.'),
   bare: photo('switch-bare', 'Bare green circuit board before assembly', 'The board before assembly, with 3 oz copper for high current.'),
@@ -30,8 +38,8 @@ const p = photos
 
 // size: "big" fills both rows, "tall" is a narrow full-height tile, "small" stacks in pairs.
 export const collage = [
-  [p.portrait, 'tall'], [p.built, 'big'], [p.beyaTeam, 'small'], [p.scope, 'small'],
-  [p.chip, 'tall'], [p.beyaGroup, 'big'], [p.bench, 'small'], [p.beyaSign, 'small'],
+  [p.portrait, 'tall'], [p.built, 'big'], [p.pepcoField, 'tall'], [p.beyaTeam, 'small'], [p.scope, 'small'],
+  [p.gskTeam, 'big'], [p.chip, 'tall'], [p.pepcoIntern, 'tall'], [p.beyaGroup, 'big'], [p.bench, 'small'], [p.beyaSign, 'small'],
   [p.ieeeFair, 'tall'], [p.classDBuilt, 'big'], [p.classDScope, 'small'], [p.classD, 'small'],
   [p.panel, 'big'], [p.chipBench, 'small'], [p.nsbeRegional, 'small'],
   [p.beyaAmie, 'small'], [p.nsbeConference, 'small'],
@@ -77,6 +85,7 @@ export const projects = [
     ],
     gallery: [p.classDBuilt, p.classDScope, p.classD],
     demo: true,
+    video: amplifierVideo && { src: amplifierVideo, poster: p.poster.src },
   },
   {
     tab: 'RISC-V processor',
@@ -93,14 +102,14 @@ export const projects = [
 ]
 
 export const jobs = [
-  { place: 'The Aerospace Corporation', role: 'Analog and Power Systems Intern', when: 'Summer 2026', city: 'El Segundo, CA', points: [
+  { place: 'The Aerospace Corporation', role: 'Analog and Power Systems Intern', when: 'Summer 2026', city: 'El Segundo, CA', photos: [p.bench], points: [
     'Designed, built and tested a high-speed switching board that engineers can reuse.',
     'Wrote its theory of operation and test plan.',
     'Led the power system design for a satellite communications concept study.'] },
-  { place: 'PEPCO / Exelon', role: 'Telecommunication and Relay Intern', when: 'Summer 2025', city: 'Washington, DC', points: [
+  { place: 'PEPCO / Exelon', role: 'Telecommunication and Relay Intern', when: 'Summer 2025', city: 'Washington, DC', photos: [p.pepcoField, p.pepcoIntern], points: [
     'Standardized substation equipment records, supporting an estimated $5,000 to $13,000 in yearly savings.',
     'Surveyed field technicians on virtual-reality safety training and found 87% support.'] },
-  { place: 'GSK', role: 'Critical Utilities Engineering Intern', when: 'Summer 2024', city: 'Rockville, MD', points: [
+  { place: 'GSK', role: 'Critical Utilities Engineering Intern', when: 'Summer 2024', city: 'Rockville, MD', photos: [p.gskTeam], points: [
     'Replaced a motor drive on a cleanroom heating system, reducing the risk of 4 to 8 hours of downtime.',
     'Built a parts list and spares inventory for the clean-steam generator.'] },
   { place: 'CodePath', role: 'Tech Fellow', when: '2025 to now', city: 'Howard University and remote', points: [

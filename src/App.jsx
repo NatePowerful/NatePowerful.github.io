@@ -5,6 +5,7 @@ import Projects from './Projects.jsx'
 import { collage, jobs, leadership, photos, projects, skills } from './content.js'
 
 const EMAIL = 'nathanielcrosse1@gmail.com'
+const RESUME = './Nathaniel_Crosse_Resume.pdf'
 
 const SECTIONS = ['projects', 'experience', 'leadership', 'contact']
 
@@ -45,6 +46,7 @@ export default function App() {
             <p>I design circuit boards and chips, then test them in the lab. I’m an electrical engineering senior at Howard University.</p>
             <div className="links">
               <a className="button" href="#projects">See my projects</a>
+              <a href={RESUME}>Resume (PDF)</a>
               <a href={`mailto:${EMAIL}`}>Email me</a>
               <a href="https://www.linkedin.com/in/nathaniel-crosse">LinkedIn</a>
             </div>
@@ -65,7 +67,12 @@ export default function App() {
               <h3><button aria-expanded={openJob === i} aria-controls={`job-${i}`} onClick={() => setOpenJob(openJob === i ? -1 : i)}>
                 <span>{job.place}<small>{job.role}</small></span><span className="when">{job.when}</span><i aria-hidden="true" />
               </button></h3>
-              <div id={`job-${i}`} hidden={openJob !== i}><p className="where">{job.city}</p><ul>{job.points.map((x) => <li key={x}>{x}</li>)}</ul></div>
+              <div id={`job-${i}`} className="details" hidden={openJob !== i}>
+                <div><p className="where">{job.city}</p><ul>{job.points.map((x) => <li key={x}>{x}</li>)}</ul></div>
+                {job.photos && <div className="shots">{job.photos.map((item, n) => (
+                  <button key={item.src} onClick={() => open(job.photos, n)} aria-label={`Enlarge photo: ${item.caption}`}><img src={item.src} alt="" /></button>
+                ))}</div>}
+              </div>
             </div>
           ))}</div>
         </div></section>
@@ -96,6 +103,7 @@ export default function App() {
           <a className="button" href={`mailto:${EMAIL}`}>Email me</a>
           <a href="https://www.linkedin.com/in/nathaniel-crosse">LinkedIn</a>
           <a href="https://github.com/NatePowerful">GitHub</a>
+          <a href={RESUME}>Resume (PDF)</a>
         </div>
         <p className="where">{EMAIL}</p>
       </div></footer>
