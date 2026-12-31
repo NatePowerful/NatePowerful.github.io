@@ -51,8 +51,8 @@ export const collage = [
 ].map(([item, size]) => ({ ...item, size }))
 
 export const reports = {
-  regulator: './reports/Altium_Voltage_Regulator.pdf',
-  vlsi: './reports/VLSI_Delay_vs_Energy.pdf',
+  switch: './reports/Floating_Switch_Summary.pdf',
+  vlsi: './reports/Chip_Driver_Study.pdf',
 }
 
 // Each project is a card. Clicking it opens the full story.
@@ -68,6 +68,7 @@ export const projects = [
       'Tested it from 10 to 60 V, then presented the results to Aerospace engineers.',
     ],
     gallery: [p.built, p.bare, p.bench, p.scope, p.schematic],
+    link: ['Read the one-page summary (PDF)', reports.switch],
   },
   {
     id: 'chip', label: 'Chip design', title: 'Neural-network chip', line: 'From code to silicon.', cover: p.chip,
@@ -105,7 +106,6 @@ export const projects = [
       'Added a power light and labeled connectors for easy testing.',
     ],
     gallery: [p.regulator3d, p.regulatorLayout, p.regulatorSchematic],
-    link: ['Read the lab report (PDF)', reports.regulator],
   },
   {
     id: 'gates', label: 'Cadence Virtuoso', title: 'Logic gates', line: 'Built one transistor at a time.', cover: p.norSketch, fit: true,
@@ -137,7 +137,7 @@ export const timeline = [
   { when: 'Summer 2024', short: 'GSK', kind: 'Work', title: 'GSK', where: 'Critical Utilities Engineering Intern, Rockville, MD', text: 'I replaced a motor drive on a cleanroom heating system, reducing the risk of 4 to 8 hours of downtime. I also built the parts list and spares inventory for the clean-steam generator.', photos: [p.gskTeam] },
   { when: 'Fall 2024', short: 'IEEE mentor', kind: 'Leadership', title: 'IEEE technical mentor', where: 'Howard University', text: 'I taught hands-on workshops in circuit board design and FPGAs, and organized a machine learning event for more than 25 people.' },
   { when: 'Summer 2025', short: 'PEPCO', kind: 'Work', title: 'PEPCO / Exelon', where: 'Telecommunication and Relay Intern, Washington, DC', text: 'I standardized substation equipment records, supporting an estimated $5,000 to $13,000 in yearly savings. I also surveyed field technicians on virtual-reality safety training and found 87% support.', photos: [p.pepcoField, p.pepcoFuel, p.pepcoIntern] },
-  { when: 'Fall 2025', short: 'VLSI lab', kind: 'Project', title: 'Finding a chip’s sweet spot', where: 'Howard University VLSI course', text: 'I simulated chains of one to five inverters driving a heavy load. Three to four stages gave the best balance of speed and energy.', photos: [p.stageDelay], link: ['Read the report (PDF)', reports.vlsi] },
+  { when: 'Fall 2025', short: 'VLSI lab', kind: 'Project', title: 'Finding a chip’s sweet spot', where: 'Howard University VLSI course', text: 'I simulated chains of one to five inverters driving a heavy load. Three stages were fastest, but two used 44% less energy and were only 13% slower.', photos: [p.stageDelay], link: ['Read the one-page summary (PDF)', reports.vlsi] },
   { when: 'Late 2025', short: 'Class-D amp', kind: 'Project', title: 'Class-D amplifier begins', where: 'Howard University with The Aerospace Corporation', text: 'I started leading a four-person team building an efficient audio amplifier from scratch.', photos: [p.classDBuilt], project: 'classd' },
   { when: 'Early 2026', short: 'Cadence', kind: 'Project', title: 'First circuits in Cadence', where: 'Howard University Advanced IC Design', text: 'I learned Cadence Virtuoso by designing and simulating logic gates from individual transistors.', photos: [p.norSketch], project: 'gates' },
   { when: 'Spring 2026', short: 'Our chip', kind: 'Project', title: 'Our chip goes to fabrication', where: 'Howard University', text: 'Our team finished its neural-network chip and sent it to be made. I designed the debug port that lets us see inside it.', photos: [p.chip], project: 'chip' },

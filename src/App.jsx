@@ -73,8 +73,8 @@ export default function App() {
           <dl className="tiles">{tools.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           <h3 className="sub">Read my work</h3>
           <div className="reports">
-            <a href={reports.regulator}><b>Voltage regulator in Altium</b><span>Lab report, 1 page</span></a>
-            <a href={reports.vlsi}><b>Speed and energy in chip design</b><span>Lab report, 11 pages</span></a>
+            <a href={reports.switch}><b>Floating switch</b><span>Project summary, 1 page</span></a>
+            <a href={reports.vlsi}><b>Speed and energy in chip design</b><span>Project summary, 1 page</span></a>
             <a href={RESUME}><b>My resume</b><span>1 page</span></a>
           </div>
         </div></section>
