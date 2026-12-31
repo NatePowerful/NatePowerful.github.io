@@ -42,12 +42,18 @@ export default function App() {
 
       <main id="top">
         <div className="wrap hero">
-          <h1>Nathaniel Crosse</h1>
+          <div>
+            <h1>Nathaniel Crosse</h1>
+            <figure className="verse">
+              <blockquote>“Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven.”</blockquote>
+              <figcaption>Matthew 5:16</figcaption>
+            </figure>
+          </div>
           <div className="about">
             <img src={photos.headshot.src} alt={photos.headshot.alt} />
             <div>
-              <p>I design circuit boards and chips, then test them in the lab.</p>
-              <p className="soft">Electrical engineering senior at Howard University.</p>
+              <p>I build and test electronics to serve others.</p>
+              <p className="soft">Electrical engineering senior at Howard University, working on circuit boards and chips.</p>
               <div className="links"><a className="button" href={RESUME}>Resume</a><a href={`mailto:${EMAIL}`}>Email me</a></div>
             </div>
           </div>
