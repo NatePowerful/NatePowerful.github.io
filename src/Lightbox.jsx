@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Chevron } from './Scroller.jsx'
 
 export default function Lightbox({ items, index, onMove, onClose }) {
   const box = useRef(null)
@@ -17,9 +18,9 @@ export default function Lightbox({ items, index, onMove, onClose }) {
         <figcaption aria-live="polite">{item.caption}</figcaption>
       </figure>
       <div className="arrows">
-        {items.length > 1 && <button onClick={() => step(-1)} aria-label="Previous photo">←</button>}
-        {items.length > 1 && <button onClick={() => step(1)} aria-label="Next photo">→</button>}
         <button className="close" onClick={() => box.current.close()}>Close</button>
+        {items.length > 1 && <button onClick={() => step(-1)} aria-label="Previous photo"><Chevron left /></button>}
+        {items.length > 1 && <button onClick={() => step(1)} aria-label="Next photo"><Chevron /></button>}
       </div>
     </dialog>
   )
