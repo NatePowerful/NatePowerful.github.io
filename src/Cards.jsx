@@ -8,7 +8,7 @@ export default function Cards({ projects, onOpen }) {
           <small>{item.label}</small>
           <strong>{item.title}</strong>
           <span>{item.line}</span>
-          {item.cover ? <img src={item.cover.src} alt="" /> : <Datapath />}
+          <div className="cover">{item.cover ? <img src={item.cover.src} alt="" /> : <Datapath />}<p aria-hidden="true">{item.intro}</p></div>
           <i aria-hidden="true">+</i>
         </button>
       ))}

@@ -25,6 +25,7 @@ export default function Sheet({ item, onClose, onPhoto }) {
           </div>
         )}
         {item.facts && <dl className="facts">{item.facts.map(([n, t]) => <div key={n}><dt>{t}</dt><dd>{n}</dd></div>)}</dl>}
+        {item.quote && <figure className="quote"><blockquote>“{item.quote}”</blockquote><figcaption>From my project report</figcaption></figure>}
         <ul>{item.points.map((x) => <li key={x}>{x}</li>)}</ul>
         {item.video && (
           <figure className="video">

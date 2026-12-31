@@ -6,6 +6,10 @@ const photo = (name, alt, caption = alt) => ({ src: files[`./photos/${name}.webp
 const clips = import.meta.glob('./video/class-d.mp4', { eager: true, import: 'default' })
 export const amplifierVideo = clips['./video/class-d.mp4'] ?? null
 
+// A clip saved as src/video/opening.mp4 plays behind the opening of the site.
+const openings = import.meta.glob('./video/opening.mp4', { eager: true, import: 'default' })
+export const openingVideo = openings['./video/opening.mp4'] ?? null
+
 export const photos = {
   headshot: photo('headshot', 'Nathaniel Crosse'),
   portrait: photo('portrait', 'Nathaniel Crosse in a black suit, seated outdoors', 'Nathaniel Crosse.'),
@@ -39,8 +43,29 @@ export const photos = {
   nsbeConference: photo('nsbe-conference', 'Large group in matching black shirts', 'Howard NSBE at conference.'),
   nsbeRegional: photo('nsbe-regional', 'Group in business attire in a wood-paneled room', 'Howard NSBE at the 2025 regional conference.'),
   ieeeFair: photo('ieee-fair', 'Three students behind an IEEE table outdoors', 'The IEEE table at the student organization fair.'),
+  sensorNode: photo('sensor-node', 'Microcontroller, red sensor board and breadboard with a lit green LED', 'My sensor node. The green light is on because it received an “on” message.'),
+  sensorHub: photo('sensor-hub', 'Microcontroller wired to a red sensor board beside a laptop', 'Reading my first temperature over four wires.'),
+  sensorButtons: photo('sensor-buttons', 'A finger pressing a breadboard button that lights a blue LED', 'Early practice: each button controls its own light.'),
+  sensorTraffic: photo('sensor-traffic', 'Breadboard with red, yellow and green LEDs', 'Where it started: a tiny traffic light.'),
+  classDBreadboard: photo('class-d-breadboard', 'Comparator chip on a breadboard with jumper wires', 'Our early breadboard test of the pulse stage.'),
+  classDPwm: photo('class-d-pwm', 'Orange sine wave with blue pulses of changing width', 'Our breadboard turning a smooth wave into pulses.'),
+  vlsiTransistor: photo('vlsi-transistor', 'Families of transistor current curves on black', 'Current through my simulated NMOS transistor at different voltages.'),
+  vlsiNand: photo('vlsi-nand', 'Stacked digital waveforms on black', 'My NAND gate’s inputs and outputs in HSPICE.'),
+  vlsiLogic: photo('vlsi-logic', 'Digital waveforms with timing cursors', 'Measuring the delay of my three-input logic circuit.'),
+  signalsFilter: photo('signals-filter', 'Two graphs: a rippling signal above and a flat signal below', 'The power supply signal before and after our filter.'),
+  powerAngle: photo('power-angle', 'Curve rising to a peak at 90 degrees and falling again', 'Power peaks when the two ends are 90 degrees apart.'),
+  semiconductor: photo('semiconductor', 'Graph of temperature against doping with a curved boundary', 'My map of where silicon stops behaving normally.'),
+  vrPoster: photo('vr-poster', 'Research poster titled VR-Enhanced Utility Safety Training: A PEPCO Case Study', 'My research poster on VR safety training.'),
 }
 const p = photos
+
+// Photos that fade behind the opening.
+export const heroSlides = [
+  { ...p.classDBuilt, label: 'Class-D amplifier', focus: '70% 60%' },
+  { ...p.built, label: 'Floating switch, The Aerospace Corporation', focus: '50% 50%' },
+  { ...p.chip, label: 'Our neural-network chip', focus: '50% 50%' },
+  { ...p.sensorNode, label: 'Wireless sensor node', focus: '50% 45%' },
+]
 
 // size: "big" fills both rows, "tall" is a narrow full-height tile, "small" stacks in pairs.
 export const collage = [
@@ -53,6 +78,7 @@ export const collage = [
 export const reports = {
   switch: './reports/Floating_Switch_Summary.pdf',
   vlsi: './reports/Chip_Driver_Study.pdf',
+  vr: './reports/VR_Safety_Training_Poster.pdf',
 }
 
 // Each project is a card. Clicking it opens the full story.
@@ -77,8 +103,9 @@ export const projects = [
     facts: [['393 to 9', 'pins needed to see inside'], ['18 of 18', 'debug checks passed in simulation'], ['3 chips', 'tested on the bench']],
     points: [
       'Wrote the JTAG debug interface in SystemVerilog, so engineers can read the chip’s inner stages from outside.',
-      'Found that the chips powered up and sent data, but didn’t return correct results.',
-      'Ruled out the clock, supply, inputs and single bad chips. A timing problem in the final layout is our leading explanation, still to be confirmed.',
+      'Found that every chip powers up and talks, but none has returned a correct answer in more than 130 tries.',
+      'Traced the debug port’s silence to one pin that was never wired inside the package.',
+      'Ruled out the clock, supply, inputs and single bad chips. We’re still narrowing down the main fault, which appears to be built into the design.',
     ],
     gallery: [p.chip, p.chipBench, p.chipScope],
     link: ['See the team’s code', 'https://github.com/dimi11433/FPGA_FeedForwardNetwork'],
@@ -92,9 +119,22 @@ export const projects = [
       'Drew the schematic and laid out the board in KiCad, with about 90 parts.',
       'Now testing the built board with a speaker and an oscilloscope.',
     ],
-    gallery: [p.classDBuilt, p.classDScope, p.classD],
+    gallery: [p.classDBuilt, p.classDBreadboard, p.classDPwm, p.classDScope, p.classD],
     demo: true,
     video: amplifierVideo && { src: amplifierVideo, poster: p.poster.src },
+  },
+  {
+    id: 'sensors', label: 'Embedded systems', title: 'Sensor network', line: '1,108 readings. None missed.', cover: p.sensorNode,
+    where: 'Howard University, fall 2026',
+    intro: 'Five of us built a wireless network of four small computers and a laptop. My board measured temperature and switched its light when the laptop’s AI spotted something unusual.',
+    facts: [['1,108', 'readings sent in 55 minutes'], ['0', 'readings lost'], ['33 ms', 'typical time to react']],
+    points: [
+      'Started in September with a blinking traffic light, then worked up to sensors, Wi-Fi and messaging.',
+      'Confirmed the sensor was wired correctly by reading its ID and matching it to the datasheet.',
+      'Helped solve connection problems, including two boards that kept knocking each other offline because they shared an ID.',
+    ],
+    quote: 'Building each lab on top of the last one made the final four-node system possible.',
+    gallery: [p.sensorNode, p.sensorHub, p.sensorButtons, p.sensorTraffic],
   },
   {
     id: 'regulator', label: 'Altium Designer', title: 'Voltage regulator', line: 'Clean, steady 5 volts.', cover: p.regulator3d, fit: true,
@@ -124,9 +164,10 @@ export const projects = [
     intro: 'A small processor that finishes each instruction in one clock cycle.',
     points: [
       'Designed and simulated its arithmetic unit, control logic, registers and datapath in Verilog and VHDL.',
-      'Fixed timing and control bugs by reading simulated waveforms.',
+      'My registers wouldn’t update, so I compared waveforms line by line until I found a missing case and wiring typos.',
       'Mentored students building the same processor.',
     ],
+    quote: 'I used to see a CPU as a magic black box. Now I understand it’s a coordinated sequence of steps.',
     link: ['See the RISC-V code', 'https://github.com/NatePowerful/RISC_V_64_single_cycle_processor'],
   },
 ]
@@ -136,12 +177,15 @@ export const timeline = [
   { when: 'Fall 2023', short: 'Class council', kind: 'Leadership', title: 'Freshman council president', where: 'Howard College of Engineering and Architecture', text: 'My first leadership role at Howard. I led eight events for more than 40 first-year engineering students.' },
   { when: 'Summer 2024', short: 'GSK', kind: 'Work', title: 'GSK', where: 'Critical Utilities Engineering Intern, Rockville, MD', text: 'I replaced a motor drive on a cleanroom heating system, reducing the risk of 4 to 8 hours of downtime. I also built the parts list and spares inventory for the clean-steam generator.', photos: [p.gskTeam] },
   { when: 'Fall 2024', short: 'IEEE mentor', kind: 'Leadership', title: 'IEEE technical mentor', where: 'Howard University', text: 'I taught hands-on workshops in circuit board design and FPGAs, and organized a machine learning event for more than 25 people.' },
+  { when: 'April 2025', short: 'FPGA game', kind: 'Project', title: 'An asteroid game in hardware', where: 'Howard University Advanced Digital Systems', text: 'I built an asteroid game on an FPGA in VHDL, with collision detection and live scoring, and presented how it works to more than 30 students.' },
   { when: 'Summer 2025', short: 'PEPCO', kind: 'Work', title: 'PEPCO / Exelon', where: 'Telecommunication and Relay Intern, Washington, DC', text: 'I standardized substation equipment records, supporting an estimated $5,000 to $13,000 in yearly savings. I also surveyed field technicians on virtual-reality safety training and found 87% support.', photos: [p.pepcoField, p.pepcoFuel, p.pepcoIntern] },
   { when: 'Fall 2025', short: 'VLSI lab', kind: 'Project', title: 'Finding a chip’s sweet spot', where: 'Howard University VLSI course', text: 'I simulated chains of one to five inverters driving a heavy load. Three stages were fastest, but two used 44% less energy and were only 13% slower.', photos: [p.stageDelay], link: ['Read the one-page summary (PDF)', reports.vlsi] },
   { when: 'Late 2025', short: 'Class-D amp', kind: 'Project', title: 'Class-D amplifier begins', where: 'Howard University with The Aerospace Corporation', text: 'I started leading a four-person team building an efficient audio amplifier from scratch.', photos: [p.classDBuilt], project: 'classd' },
   { when: 'Early 2026', short: 'Cadence', kind: 'Project', title: 'First circuits in Cadence', where: 'Howard University Advanced IC Design', text: 'I learned Cadence Virtuoso by designing and simulating logic gates from individual transistors.', photos: [p.norSketch], project: 'gates' },
   { when: 'Spring 2026', short: 'Our chip', kind: 'Project', title: 'Our chip goes to fabrication', where: 'Howard University', text: 'Our team finished its neural-network chip and sent it to be made. I designed the debug port that lets us see inside it.', photos: [p.chip], project: 'chip' },
   { when: 'Summer 2026', short: 'Aerospace', kind: 'Work', title: 'The Aerospace Corporation', where: 'Analog and Power Systems Intern, El Segundo, CA', text: 'I designed, built and tested a high-speed switching board that engineers can reuse. I also led the power system design for a satellite communications concept study.', photos: [p.built, p.bench, p.scope], project: 'switch' },
+  { when: 'Fall 2026', short: 'Sky Bison', kind: 'Project', title: 'Sky Bison senior design', where: 'Howard University, RTX student competition', text: 'My five-person team is designing a drone and a ground robot that find and retrieve a target together without GPS. I’m on the ground robot team.' },
+  { when: 'Fall 2026', short: 'Sensors', kind: 'Project', title: 'A sensor network that listens', where: 'Howard University', text: 'I went from blinking an LED to running one node of a wireless network that reacts to an AI’s decisions.', photos: [p.sensorNode, p.sensorHub, p.sensorTraffic], project: 'sensors' },
   { when: 'Fall 2026', short: 'IEEE president', kind: 'Leadership', title: 'IEEE president', where: 'Howard University', text: 'I plan technical events and work with industry partners. I’m also an NSBE senator and a CodePath Tech Fellow, helping students debug their projects.', photos: [p.ieeeFair, p.panel] },
   { when: 'Late 2026', short: 'Chip testing', kind: 'Project', title: 'Bringing our chip to life', where: 'Howard University', text: 'I led bench testing of three chips, and designed a voltage regulator board in Altium while we waited for them to arrive.', photos: [p.chipBench, p.chipScope, p.regulator3d], project: 'chip' },
   { when: 'May 2027', short: 'Graduation', kind: 'Next', title: 'Graduation', where: 'Howard University', text: 'B.S. in Electrical Engineering, with a 3.79 GPA so far.', photos: [p.portrait] },
@@ -153,5 +197,28 @@ export const tools = [
   ['KiCad', 'Two built boards: the floating switch and the Class-D amplifier.'],
   ['SystemVerilog and Vivado', 'A chip debug interface and a RISC-V processor.'],
   ['LTspice and HSPICE', 'Circuit simulation before anything gets built.'],
+  ['Python and MATLAB', 'Semiconductor models, sensor data and digital filters.'],
+  ['Arduino and MQTT', 'A wireless temperature sensor that never dropped a reading.'],
+  ['VHDL', 'An FPGA asteroid game and a processor.'],
   ['The lab bench', 'Oscilloscopes, current probes, Analog Discovery 2 and soldering.'],
+]
+
+// Coursework, using results from Nathaniel's own lab reports.
+export const courses = [
+  {
+    name: 'Chip design', when: 'Fall 2025', title: 'From one transistor to an adder', where: 'VLSI labs and final project, each building on the last.',
+    link: ['Read my one-page summary (PDF)', reports.vlsi],
+    steps: [
+      { name: 'Transistor', image: p.vlsiTransistor, text: 'I simulated a single transistor and measured its current at different voltages. Then I made it twice as wide.', learned: 'Twice the width gave about twice the current. That one idea shapes every circuit after it.' },
+      { name: 'Gate', image: p.vlsiNand, text: 'I connected four transistors into a NAND gate, then switched its inputs together and one at a time.', learned: 'A gate doesn’t have one speed. How fast it responds depends on which input changes.' },
+      { name: 'Logic', image: p.vlsiLogic, text: 'I combined gates into a three-input circuit and measured its delay and peak power as the inputs changed.', learned: 'Building from tested blocks makes a bigger circuit much easier to check.' },
+      { name: 'Driver', link: true, text: 'A tiny gate can’t push a heavy load quickly, so I tested chains of one to five inverters. Try each one.', learned: 'Three stages were fastest, but two used the least energy. The best answer depends on what you need.',
+        compare: { label: 'Number of stages', start: 2, options: [[239, 17.8], [73.9, 5.92], [65.2, 10.6], [67.2, 8.05], [72.5, 12.7]].map((values, i) => ({ name: `${i + 1}`, unit: 'pJ', values })) } },
+      { name: 'Adder', text: 'With a partner, I built a circuit that adds two four-bit numbers and tested 12 combinations of transistor sizes. Here are four of them.', learned: 'Making every transistor four times wider cut the delay by 19%, but used more than twice the energy.',
+        compare: { label: 'Transistor size', start: 0, options: [[224, 207], [196, 287], [186, 374], [181, 461]].map((values, i) => ({ name: `${i + 1}×`, unit: 'fJ', values })) } },
+    ],
+  },
+  { name: 'Power grids', when: 'Spring 2026', title: 'How power decides where to go', where: 'Energy Systems Lab', image: p.powerAngle, text: 'I connected two power stations with a model transmission line, then changed their voltage and timing to see which way the power moved.', learned: 'Timing pushes the useful power, and voltage pushes the rest. Go past the 90-degree peak and the two stations can fall out of step.' },
+  { name: 'Signals', when: 'Spring 2026', title: 'Cleaning up a noisy supply', where: 'Signals and Systems final project, with a partner', image: p.signalsFilter, text: 'We designed a digital filter in MATLAB to remove a 100 Hz ripple from a simulated 5 V power supply.', learned: 'The ripple disappeared, but the filter took a moment to settle. Cleaner signals cost a little time.' },
+  { name: 'Semiconductors', when: 'Fall 2025', title: 'Three materials under pressure', where: 'Solid-State Devices project, with a partner', image: p.semiconductor, text: 'We used Python to compare silicon, silicon carbide and indium arsenide across a wide range of temperatures.', learned: 'Silicon carbide holds up best in heat, which is why it’s used in high-power electronics.' },
 ]
