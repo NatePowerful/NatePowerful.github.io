@@ -124,6 +124,11 @@ export const projects = [
   {
     id: 'switch', label: 'Power electronics', title: 'Floating switch', line: 'High power, on in a flash.', cover: p.built,
     where: 'The Aerospace Corporation, summer 2026',
+    featured: {
+      what: 'A circuit board that turns high voltage or high current on in a fraction of a microsecond, so engineers can see how power circuits react.',
+      part: 'I designed the board, soldered three of them, and tested them from 10 to 60 V.',
+      result: 'It handled an 18.6 A peak and switched with a 242 ns delay.',
+    },
     intro: 'A circuit board that turns high voltage or high current on in a fraction of a microsecond, so engineers can see how power circuits react.',
     facts: [['18.6 A', 'peak current measured'], ['242 ns', 'measured switching delay'], ['3 boards', 'soldered and tested by me']],
     points: [
@@ -136,6 +141,11 @@ export const projects = [
   {
     id: 'chip', label: 'Chip design', title: 'Neural-network chip', line: 'From code to silicon.', cover: p.chip,
     where: 'Howard University, 2026',
+    featured: {
+      what: 'A chip our team designed and had made. It was built to run one small step of a neural network.',
+      part: 'I designed the debug port that looks inside the chip, and led the bench testing.',
+      result: 'Every chip powers up and talks, but the answers aren’t right yet. We traced the silent debug port to one unwired pin.',
+    },
     intro: 'Our team designed a chip that runs one small step of a neural network, had it made, and tested it. I designed its debug port and led the bench testing.',
     facts: [['393 to 9', 'pins needed to see inside'], ['18 of 18', 'debug checks passed in simulation'], ['3 chips', 'tested on the bench']],
     points: [
@@ -151,6 +161,11 @@ export const projects = [
   {
     id: 'classd', label: 'Audio', title: 'Class-D amplifier', line: 'Music, made of pulses.', cover: p.classDBuilt,
     where: 'Howard University with The Aerospace Corporation, 2025 to now',
+    featured: {
+      what: 'An audio amplifier that turns music into fast on-off pulses, so far less power is wasted as heat.',
+      part: 'I lead the four-person team, and I drew the schematic and laid out the board.',
+      result: 'The board is built, with about 90 parts. I’m testing it now with a speaker and an oscilloscope.',
+    },
     intro: 'I lead a four-person team designing an amplifier that turns music into fast on-off pulses, so it wastes far less power as heat.',
     points: [
       'Simulated the pulse stage in LTspice, then built it on a breadboard.',
