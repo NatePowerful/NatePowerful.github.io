@@ -7,40 +7,32 @@ import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js'
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import Ending from './Ending.jsx'
 import makeSound from './sound.js'
-import { intro } from './content.js'
+import { HOME, along, around, hintFor, loopPaths, stops } from './loop.js'
 
 // The playable story: piano, then cello, then circuits, in one continuous 3D scene.
 // The same lines stay on screen the whole time. They are the piano lanes, then the cello strings, then the
-// circuit traces. That idea comes from the "line carry" recipe in Video ShotCraft, and the physics is React Three Rapier.
+// circuit's wires, which join into one closed loop. That idea comes from the "line carry" recipe in Video ShotCraft, and the physics is React Three Rapier.
 
 // "Ode to Joy" (Beethoven), sung in church as "Joyful, Joyful, We Adore Thee".
 const PIANO = [64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62]
 const CELLO = [52, 52, 53, 55, 55, 53, 52, 50, 48, 48, 50, 52, 50, 48, 48]
 const LANE = { 60: 0, 62: 1, 64: 2, 65: 3, 67: 3 }
-const STEP = 1.75, HIT = 1.7, STROKE = 1.5, POINTS = 40
+const STEP = 1.75, HIT = 1.7, STROKE = 1.5, POINTS = 72, WIRES = 6, FLOW = 20
 const C = { ink: '#0b132b', navy: '#1c2541', slate: '#3a506b', aqua: '#5bc0be', white: '#ffffff' }
-const WIDE = { size: [14.4, 7.6], start: [-6.1, 0], parts: [[-3, -2.1], [-1.5, 2.2], [1.2, -0.8], [3.6, 2.3], [5.5, -2.1]] }
-const TALL = { size: [6.8, 11], start: [0, 4.7], parts: [[-2, 2.5], [2, 1.1], [-1.8, -0.6], [1.9, -2.3], [-1.3, -4.3]] }
+// turn is which way a part faces. tag is where its name is printed. ground holds the two wires to the battery's minus side:
+// one from the capacitor and one from the chip.
+const WIDE = {
+  size: [14.4, 7.8], look: [0, 0, 0.1], start: [-6, 0], parts: [[-3.5, -2], [-0.5, -2], [3.4, -2], [4.3, 2], [1.5, 2]], bends: [[[-6, -2]], [], [], [[6, -2], [6, 2]], [], [[-6, 2]]],
+  turn: [0, -Math.PI / 2, 0, Math.PI, 0], tag: [[0, -1.1], [0, -1.1], [0, -1.1], [0, -0.85], [0, -1.05]], gap: [-3.2, 2], ground: [[[-0.5, -1], [-0.5, 2]], [[3.4, -1.4], [3.4, 0], [-0.5, 0]]],
+}
+const TALL = {
+  size: [6.8, 11], look: [0, 0, 1.5], start: [-1.9, 3], parts: [[-1.9, 0.6], [-1.9, -2.2], [1.9, -2.9], [1.9, -0.3], [1.9, 2.2]], bends: [[], [], [[-1.9, -4.5], [1.9, -4.5]], [], [], [[1.9, 4.2], [-1.9, 4.2]]],
+  turn: [Math.PI / 2, 0, -Math.PI / 2, -Math.PI / 2, 0], tag: [[1.2, 0], [1.05, -0.8], [-1.2, 0.75], [-1.1, 0], [-1.25, 0]], gap: [-1, 4.2], ground: [[[-1, -2.2], [-0.05, -2.2], [-0.05, 4.2]], [[1.3, -2.9], [-0.05, -2.9], [-0.05, -2.2]]],
+}
 const MOVE = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 const smooth = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 const mix = (a, b, t) => a + (b - a) * t
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
-
-function route([ax, ay], [bx, by]) {
-  const dx = bx - ax, dy = by - ay, sx = Math.sign(dx), sy = Math.sign(dy)
-  const d = Math.min(Math.abs(dx), Math.abs(dy)), lead = (Math.max(Math.abs(dx), Math.abs(dy)) - d) / 2
-  const one = Math.abs(dx) > Math.abs(dy) ? [ax + sx * lead, ay] : [ax, ay + sy * lead]
-  return [[ax, ay], one, [one[0] + sx * d, one[1] + sy * d], [bx, by]]
-}
-function along(path, f) {
-  const size = path.slice(1).map((p, i) => Math.hypot(p[0] - path[i][0], p[1] - path[i][1]))
-  let left = f * size.reduce((a, b) => a + b, 0)
-  for (let i = 0; i < size.length; i++) {
-    if (left <= size[i]) { const k = size[i] ? left / size[i] : 0; return [mix(path[i][0], path[i + 1][0], k), mix(path[i][1], path[i + 1][1], k)] }
-    left -= size[i]
-  }
-  return path.at(-1)
-}
 
 // A word printed on a clear square, for keys and chips.
 function useWord(text, color, size = 120) {
@@ -65,7 +57,7 @@ function Director({ g, layout }) {
     const s = g.current, dt = Math.min(step, 0.04), tan = Math.tan((camera.fov / 2) * Math.PI / 180), ratio = size.width / size.height
     s.t = Math.min(1, s.t + dt / 1.9)
     const view = (n) => {
-      const v = VIEWS[n], need = v.need ?? [layout.size[0] / 2 + 0.3, layout.size[1] / 2 + 0.3]
+      const v = n === 2 ? { ...VIEWS[2], look: layout.look } : VIEWS[n], need = v.need ?? [layout.size[0] / 2 + 0.3, layout.size[1] / 2 + 0.3]
       const far = Math.max(need[0] / (tan * ratio), need[1] / tan), d = new THREE.Vector3(...v.from).normalize()
       return [new THREE.Vector3(...v.look), d.multiplyScalar(far).add(new THREE.Vector3(...v.look))]
     }
@@ -81,20 +73,21 @@ function Director({ g, layout }) {
 }
 
 function Lines({ g, layout, lit }) {
-  const paths = useMemo(() => layout.parts.map((p) => route(layout.start, p)), [layout])
+  const paths = useMemo(() => loopPaths(layout), [layout])
   const lines = useMemo(() => paths.map(() => {
     const geo = new LineGeometry(); geo.setPositions(new Float32Array(POINTS * 3))
     const line = new Line2(geo, new LineMaterial({ color: C.slate, linewidth: 0.05, worldUnits: true })); line.frustumCulled = false
     return line
   }), []) // eslint-disable-line
   const dots = useRef([])
-  const hue = useMemo(() => [new THREE.Color(C.slate), new THREE.Color('#e9edf5'), new THREE.Color('#5a7396'), new THREE.Color(C.aqua)], [])
+  const hue = useMemo(() => [new THREE.Color(C.slate), new THREE.Color('#e9edf5'), new THREE.Color('#8096b6'), new THREE.Color(C.navy), new THREE.Color('#22b5b1')], [])
   const place = (act, i, f, now) => {
     const s = g.current, k = Math.min(i, 3)
     if (act === 0) return [k - 1.5, 0.02, 2.6 - f * 30]
     if (act === 1) return [(k - 1.5) * 0.26 + (s.string === k ? Math.sin(now * 90) * s.loud * 0.06 * Math.sin(f * Math.PI) : 0), 0.5, 3.3 - f * 11]
     const [x, z] = along(paths[i], f); return [x, 0.06, z]
   }
+  const full = lit.includes(HOME)
   useFrame(({ clock }) => {
     const s = g.current, t = smooth(s.t), now = clock.elapsedTime, xyz = new Float32Array(POINTS * 3)
     lines.forEach((line, i) => {
@@ -104,18 +97,15 @@ function Lines({ g, layout, lit }) {
       }
       line.geometry.setPositions(xyz)
       line.material.color.copy(hue[s.from]).lerp(hue[s.act], t)
-      if (lit.includes(i)) line.material.color.copy(hue[3])
+      if (s.act === 2 && lit.includes(i)) line.material.color.copy(hue[full ? 4 : 3])
       const wide = [0.05, 0.05 - Math.min(i, 3) * 0.008, 0.1]
       line.material.linewidth = mix(wide[s.from], wide[s.act], t) + (lit.includes(i) ? 0.03 : 0)
-      for (let k = 0; k < 3; k++) {
-        const dot = dots.current[i * 3 + k]; dot.visible = lit.includes(i)
-        if (dot.visible) { const [x, z] = along(paths[i], (now / 1.8 + k / 3) % 1); dot.position.set(x, 0.14, z) }
-      }
     })
+    dots.current.forEach((dot, k) => { const [i, [x, z]] = around(paths, now / 13 + k / FLOW); dot.visible = s.act === 2 && full && i < paths.length; dot.position.set(x, 0.14, z) })
   })
   return <>
     {lines.map((l, i) => <primitive key={i} object={l} />)}
-    {Array.from({ length: 15 }, (_, i) => <mesh key={i} ref={(m) => { dots.current[i] = m }} visible={false}><sphereGeometry args={[0.09, 12, 12]} /><meshBasicMaterial color="#fff" /></mesh>)}
+    {Array.from({ length: FLOW }, (_, i) => <mesh key={i} ref={(m) => { dots.current[i] = m }} visible={false}><sphereGeometry args={[0.1, 12, 12]} /><meshBasicMaterial color="#ffb31a" /></mesh>)}
   </>
 }
 
@@ -230,26 +220,115 @@ function Cello({ g }) {
 }
 
 // ---------- Circuit ----------
-function Chip({ at, name, on, drop }) {
-  const light = useWord(name, '#ffffff', 124), dark = useWord(name, C.ink, 124)
+// A chip with an AND gate drawn on top. Its symbol glows once the circuit has power.
+function Chip({ full }) {
+  const shape = useMemo(() => { const s = new THREE.Shape(); s.moveTo(-0.42, -0.3); s.lineTo(0.06, -0.3); s.absarc(0.06, 0, 0.3, -Math.PI / 2, Math.PI / 2, false); s.lineTo(-0.42, 0.3); s.closePath(); return new THREE.ShapeGeometry(s, 24) }, [])
+  const ink = useWord('AND', full ? C.ink : '#ffffff', 130), color = full ? '#4ff0ea' : '#56698c'
+  return <>
+    <mesh position={[0, 0.06, 0]} castShadow><boxGeometry args={[2, 0.4, 1]} /><meshStandardMaterial color="#1a1f2c" roughness={0.45} /></mesh>
+    <mesh position={[-0.97, 0.262, 0]} rotation-x={-Math.PI / 2}><circleGeometry args={[0.13, 20, -Math.PI / 2, Math.PI]} /><meshBasicMaterial color="#05070c" /></mesh>
+    <mesh geometry={shape} position={[0.05, 0.265, 0]} rotation-x={-Math.PI / 2}><meshBasicMaterial color={color} /></mesh>
+    {[[-0.5, -0.15], [-0.5, 0.15], [0.55, 0]].map(([x, z]) => <mesh key={`${x}${z}`} position={[x, 0.265, z]}><boxGeometry args={[0.3, 0.01, 0.05]} /><meshBasicMaterial color={color} /></mesh>)}
+    <mesh position={[0, 0.275, 0]} rotation-x={-Math.PI / 2}><planeGeometry args={[0.8, 0.4]} /><meshBasicMaterial map={ink} transparent /></mesh>
+    {[-1, 1].flatMap((side) => [-0.84, -0.56, -0.28, 0, 0.28, 0.56, 0.84].map((x) => <mesh key={`${side}${x}`} position={[x, -0.1, side * 0.56]} castShadow><boxGeometry args={[0.11, 0.3, 0.12]} /><meshStandardMaterial color="#cfd7e6" metalness={0.7} roughness={0.3} /></mesh>))}
+  </>
+}
+// A ring wound with copper wire.
+function Inductor({ turn }) {
   return (
-    <RigidBody position={[at[0], 5 + drop * 1.7, at[1]]} rotation={[0.3, 0, drop % 2 ? 0.28 : -0.28]} enabledTranslations={[false, true, false]} enabledRotations={[true, false, true]} restitution={0.45} angularDamping={1.5}>
-      <mesh castShadow><boxGeometry args={[1.8, 0.4, 1]} /><meshStandardMaterial color={on ? C.aqua : '#31456a'} emissive={on ? '#1f7876' : '#000'} roughness={0.35} /></mesh>
-      <mesh position={[0, 0.205, 0]} rotation-x={-Math.PI / 2}><planeGeometry args={[1.8, 0.9]} /><meshBasicMaterial map={on ? dark : light} transparent /></mesh>
-      {[-1, 1].flatMap((side) => [-0.6, -0.2, 0.2, 0.6].map((x) => <mesh key={`${side}${x}`} position={[x, -0.13, side * 0.58]}><boxGeometry args={[0.16, 0.1, 0.2]} /><meshStandardMaterial color="#cfd7e6" metalness={0.7} roughness={0.3} /></mesh>))}
+    <group rotation-y={turn} position={[0, 0.04, 0]}>
+      <mesh rotation-x={Math.PI / 2} castShadow><torusGeometry args={[0.46, 0.17, 16, 48]} /><meshStandardMaterial color="#2f5d4f" roughness={0.6} /></mesh>
+      {Array.from({ length: 18 }, (_, i) => { const a = (i + 0.5) / 18 * Math.PI * 2; return <mesh key={i} position={[Math.cos(a) * 0.46, 0, Math.sin(a) * 0.46]} rotation-y={-a} castShadow><torusGeometry args={[0.2, 0.045, 8, 20]} /><meshStandardMaterial color="#d07a35" metalness={0.55} roughness={0.3} /></mesh> })}
+      {[-1, 1].map((x) => <mesh key={x} position={[x * 0.85, -0.08, 0]} rotation-z={Math.PI / 2}><cylinderGeometry args={[0.045, 0.045, 0.5, 10]} /><meshStandardMaterial color="#d07a35" metalness={0.55} roughness={0.3} /></mesh>)}
+    </group>
+  )
+}
+// Lies along its ground wire, with the pale stripe marking the minus side.
+function Capacitor({ turn }) {
+  return (
+    <group rotation-y={turn}><group position={[0.5, 0.16, 0]} rotation-z={Math.PI / 2}>
+      <mesh castShadow><cylinderGeometry args={[0.36, 0.36, 0.86, 32]} /><meshStandardMaterial color="#27509b" roughness={0.35} /></mesh>
+      <mesh><cylinderGeometry args={[0.365, 0.365, 0.84, 12, 1, true, Math.PI / 2 - 0.35, 0.7]} /><meshStandardMaterial color="#dfe8f7" side={THREE.DoubleSide} /></mesh>
+      {[-1, 1].map((y) => <mesh key={y} position={[0, y * 0.44, 0]}><cylinderGeometry args={[0.31, 0.31, 0.03, 28]} /><meshStandardMaterial color="#cfd7e6" metalness={0.6} roughness={0.3} /></mesh>)}
+    </group></group>
+  )
+}
+function Wires({ runs, full }) {
+  return runs.flatMap((run, r) => run.slice(1).map((b, i) => {
+    const a = run[i], dx = Math.abs(b[0] - a[0]), dz = Math.abs(b[1] - a[1])
+    return <mesh key={`${r}${i}`} position={[(a[0] + b[0]) / 2, 0.06, (a[1] + b[1]) / 2]}><boxGeometry args={[dx + 0.08, 0.06, dz + 0.08]} /><meshStandardMaterial color={full ? '#22b5b1' : '#46597b'} /></mesh>
+  }))
+}
+// Orange, orange, brown, gold: 330 ohms, a common value for an LED.
+const BANDS = [[-0.4, '#e8792b'], [-0.16, '#e8792b'], [0.08, '#6b3a1e'], [0.42, '#c9a13b']]
+function Resistor({ turn }) {
+  return (
+    <group rotation-y={turn} scale={0.9}>
+      <mesh rotation-z={Math.PI / 2} castShadow><cylinderGeometry args={[0.24, 0.24, 1.15, 28]} /><meshStandardMaterial color="#dcc096" roughness={0.5} /></mesh>
+      {[-0.58, 0.58].map((x) => <mesh key={x} position={[x, 0, 0]} castShadow><sphereGeometry args={[0.3, 24, 20]} /><meshStandardMaterial color="#dcc096" roughness={0.5} /></mesh>)}
+      {BANDS.map(([x, color]) => <mesh key={x} position={[x, 0, 0]} rotation-z={Math.PI / 2}><cylinderGeometry args={[0.25, 0.25, 0.12, 28]} /><meshStandardMaterial color={color} /></mesh>)}
+      {[-1, 1].map((x) => <mesh key={x} position={[x, -0.1, 0]} rotation-z={Math.PI / 2}><cylinderGeometry args={[0.045, 0.045, 0.5, 10]} /><meshStandardMaterial color="#cfd7e6" metalness={0.7} roughness={0.3} /></mesh>)}
+    </group>
+  )
+}
+function Led({ full }) {
+  const mat = useRef(null), lamp = useRef(null)
+  useFrame((_, dt) => {
+    const to = full ? 1 : 0, k = Math.min(1, dt * 4)
+    mat.current.emissiveIntensity = mix(mat.current.emissiveIntensity, to * 1.5, k); lamp.current.intensity = mix(lamp.current.intensity, to * 60, k)
+  })
+  return <>
+    <mesh position={[0, -0.12, 0]} castShadow><cylinderGeometry args={[0.52, 0.52, 0.14, 32]} /><meshStandardMaterial color="#f3e3b8" /></mesh>
+    <mesh position={[0, 0.2, 0]} castShadow><cylinderGeometry args={[0.43, 0.43, 0.55, 32]} /><meshStandardMaterial color="#f3e3b8" /></mesh>
+    <mesh position={[0, 0.47, 0]}><sphereGeometry args={[0.44, 32, 24]} /><meshStandardMaterial ref={mat} color="#f6e2a8" emissive="#ffc94d" emissiveIntensity={0} roughness={0.15} /></mesh>
+    <pointLight ref={lamp} position={[0, 1.7, 0]} color="#ffd67a" intensity={0} distance={11} />
+  </>
+}
+function Tag({ text, at, on, size }) {
+  const word = useWord(text, on ? '#0b6f6d' : C.ink, 150)
+  return <mesh position={[at[0], 0.03, at[1]]} rotation-x={-Math.PI / 2}><planeGeometry args={[size, size / 2]} /><meshBasicMaterial map={word} transparent /></mesh>
+}
+function Drop({ at, n, children }) {
+  return (
+    <RigidBody position={[at[0], 5 + n * 1.5, at[1]]} rotation={[0.25, 0, n % 2 ? 0.25 : -0.25]} colliders={false} enabledTranslations={[false, true, false]} enabledRotations={[true, false, true]} restitution={0.4} angularDamping={1.5}>
+      <CuboidCollider args={[0.8, 0.22, 0.6]} />{children}
     </RigidBody>
   )
 }
+function Battery({ at }) {
+  const plus = useWord('+', '#ffffff', 210), minus = useWord('–', '#ffffff', 210)
+  return (
+    <group position={[at[0], 0.38, at[1]]}>
+      <mesh rotation-x={Math.PI / 2} position={[0, 0, 0.235]} castShadow><cylinderGeometry args={[0.42, 0.42, 1.2, 32]} /><meshStandardMaterial color="#141d35" roughness={0.35} /></mesh>
+      <mesh rotation-x={Math.PI / 2} position={[0, 0, -0.55]} castShadow><cylinderGeometry args={[0.42, 0.42, 0.36, 32]} /><meshStandardMaterial color="#c98a3c" metalness={0.5} roughness={0.35} /></mesh>
+      <mesh rotation-x={Math.PI / 2} position={[0, 0, -0.78]}><cylinderGeometry args={[0.15, 0.15, 0.14, 20]} /><meshStandardMaterial color="#dfe5ef" metalness={0.7} roughness={0.3} /></mesh>
+      <mesh position={[0, 0.44, -0.5]} rotation-x={-Math.PI / 2}><planeGeometry args={[0.8, 0.4]} /><meshBasicMaterial map={plus} transparent /></mesh>
+      <mesh position={[0, 0.44, 0.5]} rotation-x={-Math.PI / 2}><planeGeometry args={[0.8, 0.4]} /><meshBasicMaterial map={minus} transparent /></mesh>
+    </group>
+  )
+}
+const BOARD = '#e6eaf1'
+// The open gap in the loop. Its arm swings down when the spark gets home.
+function Switch({ at, closed }) {
+  const arm = useRef(null)
+  useFrame((_, dt) => { arm.current.rotation.z = mix(arm.current.rotation.z, closed ? 0 : 0.75, Math.min(1, dt * 7)) })
+  return (
+    <group position={[at[0], 0, at[1]]}>
+      {!closed && <mesh position={[0, 0.07, 0]}><boxGeometry args={[1.1, 0.14, 0.3]} /><meshStandardMaterial color={BOARD} roughness={0.8} /></mesh>}
+      {[-0.65, 0.65].map((x) => <mesh key={x} position={[x, 0.16, 0]} castShadow><cylinderGeometry args={[0.16, 0.16, 0.32, 20]} /><meshStandardMaterial color="#8b98ad" metalness={0.6} roughness={0.3} /></mesh>)}
+      <group ref={arm} position={[-0.65, 0.32, 0]} rotation-z={0.75}><mesh position={[0.68, 0, 0]} castShadow><boxGeometry args={[1.5, 0.09, 0.2]} /><meshStandardMaterial color={closed ? '#22b5b1' : '#c0562f'} metalness={0.3} roughness={0.3} /></mesh></group>
+    </group>
+  )
+}
 function Circuit({ g, layout, lit, active }) {
-  const spark = useRef(null), halo = useRef(null), noise = useRef([]), lamp = useRef(null), [W, H] = layout.size, holes = useRef(null)
+  const spark = useRef(null), halo = useRef(null), full = lit.includes(HOME), lamp = useRef(null), [W, H] = layout.size, holes = useRef(null)
   const [land, setLand] = useState(false)
   useEffect(() => { if (!active) return setLand(false); const t = setTimeout(() => setLand(true), 1500); return () => clearTimeout(t) }, [active])
-  const spots = useMemo(() => { const a = []; for (let x = -W / 2 + 0.5; x < W / 2; x += 0.8) for (let z = -H / 2 + 0.5; z < H / 2; z += 0.8) a.push([x, z]); return a }, [W, H])
+  const spots = useMemo(() => { const a = []; for (let x = -W / 2 + 0.4; x < W / 2 - 0.3; x += 0.4) for (let z = -H / 2 + 0.4; z < H / 2 - 0.3; z += 0.4) a.push([x, z]); return a }, [W, H])
   useEffect(() => { const m = new THREE.Matrix4(); spots.forEach(([x, z], i) => holes.current.setMatrixAt(i, m.makeTranslation(x, 0.012, z))); holes.current.instanceMatrix.needsUpdate = true }, [spots])
   useEffect(() => {
     const s = g.current; s.pos = [...layout.start]; s.to = [...layout.start]
-    s.static = [0, 1, 2].slice(0, W < 8 ? 2 : 3).map((i) => ({ p: [(i - 1) * W * 0.24, (i % 2 ? 1 : -1) * H * 0.12], v: [Math.cos(1 + i * 2.1) * 1.5, Math.sin(1 + i * 2.1) * 1.5] }))
-  }, [layout, g, W, H])
+  }, [layout, g])
   useFrame(({ clock }, step) => {
     const s = g.current, dt = Math.min(step, 0.04), now = clock.elapsedTime, ready = s.act === 2 && land
     const grow = mix(spark.current.scale.x, s.act === 2 && s.t > 0.7 ? 1 : 0.001, Math.min(1, dt * 6)); spark.current.scale.setScalar(grow)
@@ -258,32 +337,24 @@ function Circuit({ g, layout, lit, active }) {
       if (push[0] || push[1]) { const n = Math.hypot(...push); s.pos = [s.pos[0] + push[0] / n * v, s.pos[1] + push[1] / n * v]; s.to = [...s.pos] }
       else { const dx = s.to[0] - s.pos[0], dz = s.to[1] - s.pos[1], far = Math.hypot(dx, dz); if (far > 0.01) { const go = Math.min(far, Math.min(v, far * 6 * dt)); s.pos = [s.pos[0] + dx / far * go, s.pos[1] + dz / far * go] } }
       s.pos = [clamp(s.pos[0], -W / 2 + 0.2, W / 2 - 0.2), clamp(s.pos[1], -H / 2 + 0.2, H / 2 - 0.2)]
-      layout.parts.forEach((p, i) => { if (s.near !== i && Math.abs(p[0] - s.pos[0]) < 0.95 && Math.abs(p[1] - s.pos[1]) < 0.65) { s.near = i; s.onPart(i) } })
-      s.shock = Math.max(0, s.shock - dt)
+      s.off ||= Math.hypot(s.pos[0] - layout.start[0], s.pos[1] - layout.start[1]) > 1.5
+      ;[...layout.parts, layout.start].forEach((p, i) => { if (s.near !== i && (i < HOME || s.off) && Math.abs(p[0] - s.pos[0]) < 0.9 && Math.abs(p[1] - s.pos[1]) < 0.8) { s.near = i; s.onPart(i) } })
     }
-    s.static.forEach((n, i) => {
-      const m = noise.current[i]; if (!m) return
-      if (ready) {
-        n.p = [n.p[0] + n.v[0] * dt, n.p[1] + n.v[1] * dt]
-        ;[W, H].forEach((d, k) => { if (Math.abs(n.p[k]) > d / 2 - 0.5) n.v[k] = -Math.sign(n.p[k]) * Math.abs(n.v[k]) })
-        const dx = s.pos[0] - n.p[0], dz = s.pos[1] - n.p[1], far = Math.hypot(dx, dz) || 1
-        if (far < 0.6 && !s.shock && !s.done) { s.shock = 1; s.pos = [s.pos[0] + dx / far * 1.3, s.pos[1] + dz / far * 1.3]; s.onShock() }
-      }
-      m.position.set(n.p[0], 0.75, n.p[1]); m.rotation.set(now * 2 + i, now * 2.6, 0); m.scale.setScalar(ready && !s.done ? 1 + Math.sin(now * 22 + i) * 0.1 : 0.001)
-    })
-    spark.current.position.set(s.pos[0], 0.75, s.pos[1]); lamp.current.position.set(s.pos[0], 1.6, s.pos[1]); lamp.current.intensity = grow * 14
-    halo.current.scale.setScalar(1 + Math.sin(now * 6) * 0.1 + s.shock * 0.6)
+    // Over the LED the spark floats higher, so the LED never looks lit before the loop is closed.
+    const led = layout.parts[4]; s.high = mix(s.high ?? 0.75, Math.hypot(s.pos[0] - led[0], s.pos[1] - led[1]) < 1 ? 2.1 : 0.75, Math.min(1, dt * 8))
+    spark.current.position.set(s.pos[0], s.high, s.pos[1]); lamp.current.position.set(s.pos[0], 1.6, s.pos[1]); lamp.current.intensity = grow * 5
+    halo.current.scale.setScalar(1 + Math.sin(now * 6) * 0.1)
   })
   return <>
     <Set g={g} act={2} away={[0, -10, 0]}>
-      <mesh position={[0, -0.16, 0]} receiveShadow><boxGeometry args={[W, 0.3, H]} /><meshStandardMaterial color={C.navy} roughness={0.55} /></mesh>
-      <instancedMesh ref={holes} key={spots.length} args={[null, null, spots.length]} frustumCulled={false}><cylinderGeometry args={[0.035, 0.035, 0.01, 8]} /><meshBasicMaterial color="#3f6d83" /></instancedMesh>
-      <mesh position={[layout.start[0], 0.05, layout.start[1]]}><cylinderGeometry args={[0.42, 0.42, 0.12, 32]} /><meshStandardMaterial color={C.aqua} emissive="#1f7876" /></mesh>
-      {[0, 1, 2].map((i) => <mesh key={i} ref={(m) => { noise.current[i] = m }} scale={0.001}><icosahedronGeometry args={[0.34, 0]} /><meshBasicMaterial color="#fff" wireframe /></mesh>)}
+      <mesh position={[0, -0.26, 0]} receiveShadow castShadow><boxGeometry args={[W, 0.5, H]} /><meshStandardMaterial color={BOARD} roughness={0.8} /></mesh>
+      <instancedMesh ref={holes} key={spots.length} args={[null, null, spots.length]} frustumCulled={false}><boxGeometry args={[0.1, 0.01, 0.1]} /><meshBasicMaterial color="#a3aec0" /></instancedMesh>
+      <Battery at={layout.start} /><Switch at={layout.gap} closed={full} /><Wires runs={layout.ground} full={full} />
+      {layout.parts.map((p, i) => <Tag key={i} size={W < 8 ? 1.25 : 1.5} text={stops[i].name} at={[p[0] + layout.tag[i][0], p[1] + layout.tag[i][1]]} on={lit.includes(i)} />)}
     </Set>
-    <group ref={spark} scale={0.001}><mesh><sphereGeometry args={[0.2, 24, 24]} /><meshBasicMaterial color="#fff" /></mesh><mesh ref={halo}><sphereGeometry args={[0.38, 24, 24]} /><meshBasicMaterial color={C.aqua} transparent opacity={0.35} depthWrite={false} /></mesh></group>
+    <group ref={spark} scale={0.001}><mesh><sphereGeometry args={[0.2, 24, 24]} /><meshBasicMaterial color="#fff" /></mesh><mesh ref={halo}><sphereGeometry args={[0.42, 24, 24]} /><meshBasicMaterial color="#12a5a2" transparent opacity={0.55} depthWrite={false} /></mesh></group>
     <pointLight ref={lamp} color={C.aqua} intensity={0} distance={6} />
-    {land && <><RigidBody type="fixed" colliders={false}><CuboidCollider args={[W, 0.5, H]} position={[0, -0.5, 0]} /></RigidBody>{layout.parts.map((p, i) => <Chip key={`${W}${i}`} at={p} name={intro[i].name} on={lit.includes(i)} drop={i} />)}</>}
+    {land && <><RigidBody type="fixed" colliders={false}><CuboidCollider args={[W, 0.5, H]} position={[0, -0.5, 0]} /></RigidBody>{layout.parts.map((p, i) => <Drop key={`${W}${i}`} at={p} n={i}>{[<Inductor turn={layout.turn[0]} />, <Capacitor turn={layout.turn[1]} />, <Chip full={full} />, <Resistor turn={layout.turn[3]} />, <Led full={full} />][i]}</Drop>)}</>}
   </>
 }
 
@@ -304,7 +375,7 @@ function Scene({ g, act, lit, bursts, onTap, onReady }) {
 const SCENES = [
   { name: 'Piano', title: 'It started at the piano', text: 'I grew up playing in front of my church. Tap the glowing key, or press 1 to 4.', after: 'Wrong notes taught me to listen, adjust and try again.' },
   { name: 'Cello', title: 'Then came the cello', text: 'I played through most of middle school and into high school. Slide side to side to bow.', after: 'Practice turned mistakes into music.' },
-  { name: 'Circuits', title: 'Now I build circuits', text: 'At Howard, I study electrical engineering. Guide the spark to all five parts.' },
+  { name: 'Circuits', title: 'Now I build circuits', text: 'At Howard, I study electrical engineering. Follow the wire from part to part and complete the loop.' },
 ]
 
 export default function Story({ resume, onClose }) {
@@ -312,7 +383,7 @@ export default function Story({ resume, onClose }) {
   const [act, setAct] = useState(0), [note, setNote] = useState(0), [stroke, setStroke] = useState(0)
   const [bursts, setBursts] = useState([]), [lit, setLit] = useState([]), [shown, setShown] = useState(null)
   const [say, setSay] = useState(''), [quiet, setQuiet] = useState(false), [done, setDone] = useState(false), [ready, setReady] = useState(false), [leaving, setLeaving] = useState(false)
-  const fresh = () => ({ act: 0, from: 0, t: 1, note: 0, scroll: -7, pressed: [0, 0, 0, 0], wrong: null, keys: new window.Set(), bow: -2, aimBow: -2, bowed: 0, loud: 0, string: 0, pos: [0, 0], to: [0, 0], static: [], shock: 0, near: null, done: false })
+  const fresh = () => ({ act: 0, from: 0, t: 1, note: 0, scroll: -7, pressed: [0, 0, 0, 0], wrong: null, keys: new window.Set(), bow: -2, aimBow: -2, bowed: 0, loud: 0, string: 0, pos: [0, 0], to: [0, 0], near: null, off: false, done: false })
   if (!g.current) g.current = fresh()
   const s = g.current
 
@@ -321,7 +392,7 @@ export default function Story({ resume, onClose }) {
   const go = (to) => {
     clearTimeout(timer.current); timer.current = null
     if (s.act === 1) s.sound.bow(CELLO.at(-1), 0)
-    s.from = s.act; s.act = to; s.t = 0; s.near = null; s.keys.clear(); setSay(''); setAct(to)
+    s.from = s.act; s.act = to; s.t = 0; s.near = null; s.keys.clear(); setSay(''); setAct(to); box.current.focus({ preventScroll: true })
   }
   const later = (to) => { if (!timer.current) timer.current = setTimeout(() => go(to), 2000) }
   const tap = (lane) => {
@@ -335,10 +406,15 @@ export default function Story({ resume, onClose }) {
     if (s.note === PIANO.length) later(1)
   }
   s.onBow = (n) => { if (n !== s.heard) { s.heard = n; setStroke(Math.min(n, CELLO.length)); if (n >= CELLO.length) later(2) } }
-  s.onShock = () => setSay('Static! Keep going.')
-  s.onPart = (i) => { setShown(i); setSay(''); setLit((l) => { if (l.includes(i)) return l; s.sound.chime(l.length); const all = [...l, i]; s.done = all.length === intro.length; return all }) }
+  s.lit = lit.length
+  s.onPart = (i) => {
+    if (i > s.lit) { s.near = null; if (i < HOME) setSay(hintFor(s.lit)); return }
+    setShown(i); if (i < s.lit) return
+    s.sound.chime(i); s.lit = i + 1; s.done = s.lit === stops.length
+    setLit(stops.slice(0, s.lit).map((_, n) => n)); setSay(hintFor(s.lit))
+  }
 
-  const all = lit.length === intro.length, last = act === 2
+  const all = lit.length === stops.length, last = act === 2
   useEffect(() => { if (all) next.current?.focus({ preventScroll: true }) }, [all, done])
   const again = () => { const sound = s.sound; g.current = { ...fresh(), sound }; setAct(0); setNote(0); setStroke(0); setLit([]); setShown(null); setSay(''); setDone(false) }
   const leave = (to) => { setLeaving(true); setTimeout(() => box.current?.close(to ?? ''), 650) }
@@ -347,12 +423,12 @@ export default function Story({ resume, onClose }) {
     if (act === 0 && '1234'.includes(e.key) && !e.repeat) tap(Number(e.key) - 1)
     if (act > 0 && MOVE[e.key]) { e.preventDefault(); s.keys.add(e.key) }
   }
-  const fact = last && shown !== null ? intro[shown] : null, scene = SCENES[act]
-  const part = [note / PIANO.length, stroke / CELLO.length, lit.length / intro.length]
+  const fact = last && shown !== null ? stops[shown] : null, scene = SCENES[act]
+  const part = [note / PIANO.length, stroke / CELLO.length, lit.length / stops.length]
   const over = (act === 0 && note === PIANO.length) || (act === 1 && stroke >= CELLO.length)
 
   return (
-    <dialog ref={box} className={`intro-game story ${leaving ? 'leaving' : ''}`} aria-labelledby="game-title" data-lane={act === 0 ? LANE[PIANO[note]] : undefined} onKeyDown={onKeyDown} onKeyUp={(e) => s.keys.delete(e.key)} onBlur={() => s.keys.clear()}
+    <dialog ref={box} tabIndex={-1} className={`intro-game story ${leaving ? 'leaving' : ''}`} aria-labelledby="game-title" data-lane={act === 0 ? LANE[PIANO[note]] : undefined} onKeyDown={onKeyDown} onKeyUp={(e) => s.keys.delete(e.key)} onBlur={() => s.keys.clear()}
       onCancel={(e) => { e.preventDefault(); leave() }} onClose={() => onClose(box.current.returnValue)}>
       <div className="stage" aria-hidden="true">
         <Canvas shadows dpr={[1, 1.75]} camera={{ fov: 42, position: [0, 5, 7] }}><Suspense fallback={null}><Physics gravity={[0, -14, 0]}><Scene g={g} act={act} lit={lit} bursts={bursts} onTap={tap} onReady={() => setReady(true)} /></Physics></Suspense></Canvas>
@@ -364,11 +440,11 @@ export default function Story({ resume, onClose }) {
         <button className="quiet" onClick={() => leave()}>Close</button>
       </div>
       {done
-        ? <Ending label="Piano, cello, then circuits" resume={resume} first={next} onWork={() => leave('about')} onAgain={again} />
+        ? <Ending label="The loop is complete" resume={resume} first={next} onWork={() => leave('about')} onAgain={again} />
         : <div className="readout">
             <div className="fact" key={fact ? fact.name : `${act}${over}`} aria-live="polite">
               {fact && <img src={fact.photo.src} alt="" />}
-              <div><h3>{fact ? fact.title : scene.title}</h3><p>{fact ? fact.text : over ? scene.after : scene.text}</p></div>
+              <div><h3>{fact ? fact.title : scene.title}</h3><p>{fact ? fact.text : over ? scene.after : scene.text}</p>{fact && <p className="logic">{fact.logic}</p>}</div>
             </div>
             <div className="end"><p className="hint" aria-live="polite">{say}</p>
               {all ? <button ref={next} className="button" onClick={() => setDone(true)}>Finish</button>

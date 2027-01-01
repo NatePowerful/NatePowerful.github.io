@@ -281,9 +281,9 @@ export const courses = [
 
 // The five parts of the "Power up the board" intro game, in any order the visitor likes.
 export const intro = [
-  { name: 'Learn', photo: p.headshot, title: 'I’m always learning', text: 'I’m an electrical engineering senior at Howard University with a 3.79 GPA.' },
-  { name: 'Build', photo: p.built, title: 'I build real hardware', text: 'I designed and soldered this high-power switch board at The Aerospace Corporation.' },
-  { name: 'Test', photo: p.chipBench, title: 'I find out what’s wrong', text: 'When my team’s own chip came back from the factory, I led the testing.' },
-  { name: 'Lead', photo: p.ieeeFair, title: 'I bring people along', text: 'I’m president of IEEE at Howard, and I lead a four-person amplifier team.' },
-  { name: 'Serve', photo: p.portrait, title: 'I do it for others', text: 'My faith guides my work. I want what I build to do good for other people.' },
+  { name: 'Learn', kind: 'Inductor', logic: 'Inductor: smooths out sudden changes in current.', photo: p.headshot, title: 'I’m always learning', text: 'I’m an electrical engineering senior at Howard University with a 3.79 GPA.' },
+  { name: 'Build', kind: 'Capacitor', logic: 'Capacitor: stores energy for when it’s needed.', photo: p.built, title: 'I build real hardware', text: 'I designed and soldered this high-power switch board at The Aerospace Corporation.' },
+  { name: 'Test', kind: 'AND chip', logic: 'AND gate chip: its output turns on only when every input checks out.', photo: p.chipBench, title: 'I find out what’s wrong', text: 'When my team’s own chip came back from the factory, I led the testing.' },
+  { name: 'Lead', kind: 'Resistor', logic: 'Resistor: sets the right current so the next part can do its job.', photo: p.ieeeFair, title: 'I bring people along', text: 'I’m president of IEEE at Howard, and I lead a four-person amplifier team.' },
+  { name: 'Serve', kind: 'LED', logic: 'LED: turns the current into light.', photo: p.portrait, title: 'I do it for others', text: 'My faith guides my work. I want what I build to do good for other people.' },
 ]

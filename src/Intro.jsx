@@ -1,41 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import Ending from './Ending.jsx'
-import { intro } from './content.js'
+import { HOME, around, hintFor, loopPaths, stops } from './loop.js'
 
-// "Power up the board": guide a spark to five parts of a circuit. Each one says something about Nathaniel.
+// The flat version of the circuit: follow the wire through five parts, then close the loop.
 // Places are fractions of the board, for wide and tall screens.
-const WIDE = { start: [0.08, 0.5], parts: [[0.3, 0.2], [0.4, 0.78], [0.6, 0.36], [0.76, 0.8], [0.9, 0.24]] }
-const TALL = { start: [0.5, 0.91], parts: [[0.2, 0.7], [0.8, 0.58], [0.26, 0.4], [0.78, 0.26], [0.32, 0.11]] }
+const WIDE = { start: [0.08, 0.5], parts: [[0.28, 0.2], [0.53, 0.2], [0.79, 0.2], [0.72, 0.8], [0.36, 0.8]], bends: [[[0.08, 0.2]], [], [], [[0.93, 0.2], [0.93, 0.8]], [], [[0.08, 0.8]]] }
+const TALL = { start: [0.25, 0.84], parts: [[0.25, 0.6], [0.25, 0.34], [0.75, 0.24], [0.75, 0.48], [0.75, 0.72]], bends: [[], [], [[0.25, 0.1], [0.75, 0.1]], [], [], [[0.75, 0.94], [0.25, 0.94]]] }
 const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] }
-const AQUA = '#5bc0be', SLATE = '#3a506b'
-
-// A circuit-board trace: straight, then 45 degrees, then straight.
-function route([ax, ay], [bx, by]) {
-  const dx = bx - ax, dy = by - ay, sx = Math.sign(dx), sy = Math.sign(dy)
-  const d = Math.min(Math.abs(dx), Math.abs(dy)), lead = (Math.max(Math.abs(dx), Math.abs(dy)) - d) / 2
-  const one = Math.abs(dx) > Math.abs(dy) ? [ax + sx * lead, ay] : [ax, ay + sy * lead]
-  return [[ax, ay], one, [one[0] + sx * d, one[1] + sy * d], [bx, by]]
-}
-function along(path, f) {
-  const size = path.slice(1).map((p, i) => Math.hypot(p[0] - path[i][0], p[1] - path[i][1]))
-  let left = f * size.reduce((a, b) => a + b, 0)
-  for (let i = 0; i < size.length; i++) {
-    if (left <= size[i]) { const k = size[i] ? left / size[i] : 0; return [path[i][0] + (path[i + 1][0] - path[i][0]) * k, path[i][1] + (path[i + 1][1] - path[i][1]) * k] }
-    left -= size[i]
-  }
-  return path.at(-1)
-}
+const AQUA = '#5bc0be'
 
 export default function Intro({ resume, onClose }) {
   const box = useRef(null), board = useRef(null), canvas = useRef(null), game = useRef(null), next = useRef(null)
   const [tall, setTall] = useState(false)
   const [lit, setLit] = useState([])
   const [shown, setShown] = useState(null)
-  const [bumped, setBumped] = useState(false)
+  const [ahead, setAhead] = useState(false)
   const [done, setDone] = useState(null)
   const [round, setRound] = useState(0)
   const layout = tall ? TALL : WIDE
-  const all = lit.length === intro.length
+  const all = lit.length === stops.length
 
   useEffect(() => { box.current.showModal() }, [])
 
@@ -43,8 +26,8 @@ export default function Intro({ resume, onClose }) {
     if (done !== null) return
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const el = board.current, cv = canvas.current, ctx = cv.getContext('2d')
-    const g = game.current = { keys: new Set(), lit: new Set(), trail: [], began: null, ended: null, shock: 0 }
-    let W, H, places, start, frame, last = performance.now()
+    const g = game.current = { keys: new Set(), lit: new Set(), trail: [], began: null, ended: null }
+    let W, H, places, paths, start, frame, last = performance.now()
 
     const fit = () => {
       const ow = W, oh = H
@@ -55,13 +38,10 @@ export default function Intro({ resume, onClose }) {
       setTall(use === TALL)
       places = use.parts.map(([x, y]) => [x * W, y * H]); start = [use.start[0] * W, use.start[1] * H]
       g.places = places
-      if (!g.pos) { g.pos = [...start]; g.to = [...start] } else { g.pos = [g.pos[0] * W / ow, g.pos[1] * H / oh]; g.to = [...g.pos] }
+      paths = loopPaths({ start, parts: places, bends: use.bends.map((b) => b.map(([x, y]) => [x * W, y * H])) })
+      if (!g.pos) { g.pos = [...start]; g.to = [...start] } else { const move = ([x, y]) => [x * W / ow, y * H / oh]; g.pos = move(g.pos); g.to = move(g.to) }
     }
     fit()
-    const noise = calm ? [] : Array.from({ length: W < 600 ? 2 : 3 }, (_, i) => {
-      const a = 1 + i * 2.1, v = Math.min(W, H) * 0.16
-      return { p: [W * (0.35 + 0.2 * i), H * (0.5 + 0.08 * i)], v: [Math.cos(a) * v, Math.sin(a) * v] }
-    })
     const watch = new ResizeObserver(fit); watch.observe(el)
 
     const trace = (path, color, width) => {
@@ -83,40 +63,23 @@ export default function Intro({ resume, onClose }) {
       }
       g.pos = [Math.max(10, Math.min(W - 10, g.pos[0])), Math.max(10, Math.min(H - 10, g.pos[1]))]
 
-      places.forEach((p, i) => {
-        if (g.near === i || Math.hypot(p[0] - g.pos[0], p[1] - g.pos[1]) >= 38) return
-        g.near = i; setShown(i); setBumped(false)
+      g.off ||= Math.hypot(g.pos[0] - start[0], g.pos[1] - start[1]) > 60
+      ;[...places, start].forEach((p, i) => {
+        if (g.near === i || (i === HOME && !g.off) || Math.hypot(p[0] - g.pos[0], p[1] - g.pos[1]) >= 38) return
+        if (i > g.lit.size) { if (i < HOME) setAhead(true); return }
+        g.near = i; setShown(i); setAhead(false)
         if (g.lit.has(i)) return
         g.lit.add(i); setLit([...g.lit])
-        if (g.lit.size === places.length) g.ended = now
+        if (g.lit.size === stops.length) g.ended = now
       })
-      g.shock = Math.max(0, g.shock - dt)
-      for (const n of noise) {
-        n.p = [n.p[0] + n.v[0] * dt, n.p[1] + n.v[1] * dt]
-        ;[W, H].forEach((m, k) => { if (n.p[k] < 24 || n.p[k] > m - 24) { n.v[k] = Math.abs(n.v[k]) * (n.p[k] < 24 ? 1 : -1) } })
-        const dx = g.pos[0] - n.p[0], dy = g.pos[1] - n.p[1], far = Math.hypot(dx, dy) || 1
-        if (far < 30 && !g.shock && g.began && !g.ended) {
-          g.shock = 1; g.pos = [g.pos[0] + dx / far * 80, g.pos[1] + dy / far * 80]; setBumped(true)
-        }
-      }
-
       ctx.clearRect(0, 0, W, H); ctx.lineJoin = ctx.lineCap = 'round'
       for (let x = 24; x < W; x += 44) for (let y = 24; y < H; y += 44) ball([x, y], 1.5, 'rgb(91 192 190/.16)')
-      places.forEach((p, i) => {
-        const path = route(start, p), on = g.lit.has(i)
-        trace(path, on ? 'rgb(91 192 190/.25)' : 'rgb(58 80 107/.55)', on ? 14 : 8)
-        trace(path, on ? AQUA : SLATE, on ? 4 : 3)
-        if (on && !calm) for (let k = 0; k < 3; k++) ball(along(path, (now / 1700 + k / 3) % 1), 4, '#fff')
-      })
+      paths.forEach((path, i) => { const on = g.lit.has(i); const live = g.lit.has(HOME); trace(path, live ? 'rgb(91 192 190/.25)' : 'rgb(58 80 107/.55)', live ? 14 : 8); trace(path, live ? AQUA : on ? '#fff' : '#7d93b5', on ? 4 : 3) })
+      if (!calm && g.lit.has(HOME)) for (let k = 0; k < 18; k++) ball(around(paths, now / 12000 + k / 18)[1], 4, '#fff')
       ball(start, 20, AQUA); ball(start, 12, '#0b132b')
-      for (const n of noise) {
-        ctx.beginPath()
-        for (let k = 0; k <= 14; k++) { const a = k / 14 * 6.283, r = (k % 2 ? 11 : 19) + Math.sin(now / 70 + k * 3) * 2.5; ctx[k ? 'lineTo' : 'moveTo'](n.p[0] + Math.cos(a) * r, n.p[1] + Math.sin(a) * r) }
-        ctx.strokeStyle = 'rgb(255 255 255/.75)'; ctx.lineWidth = 2; ctx.stroke()
-      }
       if (!calm) { g.trail.push([...g.pos]); if (g.trail.length > 22) g.trail.shift(); g.trail.forEach((p, i) => ball(p, 2 + i * 0.35, `rgb(91 192 190/${i / 60})`)) }
       const beat = calm ? 0 : Math.sin(now / 160) * 2
-      ball(g.pos, 24 + beat, g.shock ? 'rgb(255 255 255/.35)' : 'rgb(91 192 190/.3)'); ball(g.pos, 11, '#fff')
+      ball(g.pos, 24 + beat, 'rgb(91 192 190/.3)'); ball(g.pos, 11, '#fff')
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
@@ -127,40 +90,43 @@ export default function Intro({ resume, onClose }) {
 
   const begin = () => { game.current.began ??= performance.now() }
   const aim = (e) => {
+    // The browser also reports a "move" when the page shifts under a mouse that is resting.
+    if (e.type === 'pointermove' && e.pointerType === 'mouse' && !e.movementX && !e.movementY) return
     const r = board.current.getBoundingClientRect()
     begin(); game.current.to = [e.clientX - r.left, e.clientY - r.top]
   }
   const keyName = (e) => (e.key.length === 1 ? e.key.toLowerCase() : e.key)
   const onKeyDown = (e) => { const k = keyName(e); if (done === null && KEYS[k]) { e.preventDefault(); begin(); game.current.keys.add(k) } }
   const finish = () => setDone(Math.round((game.current.ended - game.current.began) / 1000))
-  const again = () => { setLit([]); setShown(null); setBumped(false); setDone(null); setRound(round + 1) }
+  const again = () => { setLit([]); setShown(null); setAhead(false); setDone(null); setRound(round + 1) }
   const leave = (to) => { box.current.close(to ?? '') }
-  const part = intro[shown]
+  const part = stops[shown], parts = stops.slice(0, HOME)
 
   return (
     <dialog ref={box} className="intro-game" aria-labelledby="game-title" onKeyDown={onKeyDown} onBlur={() => game.current?.keys.clear()}
       onKeyUp={(e) => game.current.keys.delete(keyName(e))} onClose={() => onClose(box.current.returnValue)}>
       <div className="game-bar">
-        <p id="game-title"><b>Power up the board</b></p>
-        <p className="meter" aria-label={`${lit.length} of ${intro.length} parts lit`}>{intro.map((x, i) => <i key={x.name} className={i < lit.length ? 'on' : ''} />)}</p>
+        <p id="game-title"><b>Complete the loop</b></p>
+        <p className="meter" aria-label={`${lit.length} of ${stops.length} steps done`}>{stops.map((x, i) => <i key={x.name} className={i < lit.length ? 'on' : ''} />)}</p>
         <button className="skip" onClick={() => leave()}>{done === null ? 'Skip' : 'Close'}</button>
       </div>
       {done === null ? <>
         <div className="board" ref={board} onPointerMove={aim} onPointerDown={aim}>
           <canvas ref={canvas} aria-hidden="true" />
-          {intro.map((x, i) => (
-            <button key={x.name} className={`part ${lit.includes(i) ? 'on' : ''}`} style={{ left: `${layout.parts[i][0] * 100}%`, top: `${layout.parts[i][1] * 100}%` }}
-              onClick={() => { begin(); game.current.to = [...game.current.places[i]] }}>{x.name}</button>
+          {parts.map((x, i) => (
+            <button key={x.name} className={`part ${lit.includes(i) ? 'on' : ''} ${all ? 'live' : ''}`} style={{ left: `${layout.parts[i][0] * 100}%`, top: `${layout.parts[i][1] * 100}%` }}
+              onClick={() => { begin(); game.current.to = [...game.current.places[i]] }}>{x.name}<small>{x.kind}</small></button>
           ))}
+          <button className="home" aria-label="Battery: close the loop" style={{ left: `${layout.start[0] * 100}%`, top: `${layout.start[1] * 100}%` }} onClick={(e) => { begin(); const r = board.current.getBoundingClientRect(), b = e.currentTarget.getBoundingClientRect(); game.current.to = [b.x + b.width / 2 - r.x, b.y + b.height / 2 - r.y] }} />
         </div>
         <div className="readout" aria-live="polite">
           {part
-            ? <div className="fact" key={part.name}><img src={part.photo.src} alt="" /><div><h3>{part.title}</h3><p>{part.text}</p></div></div>
-            : <div className="fact"><div><h3>Meet Nathaniel in 30 seconds</h3><p>Guide the spark to all five parts. Move your mouse, drag your finger or use the arrow keys.</p></div></div>}
-          {all ? <div className="end"><p className="hint">Touch a part to see it again</p><button ref={next} className="button" onClick={finish}>Finish</button></div> : <p className="hint">{bumped ? 'Static! Keep going.' : part ? `${intro.length - lit.length} to go` : ''}</p>}
+            ? <div className="fact" key={part.name}><img src={part.photo.src} alt="" /><div><h3>{part.title}</h3><p>{part.text}</p><p className="logic">{part.logic}</p></div></div>
+            : <div className="fact"><div><h3>Meet Nathaniel in 30 seconds</h3><p>Follow the wire from part to part and complete the loop. Move your mouse, drag your finger or use the arrow keys.</p></div></div>}
+          {all ? <div className="end"><p className="hint">Touch a part to see it again</p><button ref={next} className="button" onClick={finish}>Finish</button></div> : <p className="hint">{part ? hintFor(lit.length) : ahead ? hintFor(lit.length) : ''}</p>}
         </div>
       </> : (
-        <Ending label={`Board powered in ${done} seconds`} resume={resume} first={next} onWork={() => leave('about')} onAgain={again} />
+        <Ending label={`Loop completed in ${done} seconds`} resume={resume} first={next} onWork={() => leave('about')} onAgain={again} />
       )}
     </dialog>
   )
