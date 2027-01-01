@@ -278,3 +278,12 @@ export const courses = [
   { name: 'Signals', when: 'Spring 2026', title: 'Cleaning up a noisy supply', where: 'Signals and Systems final project, with a partner', report: reports.signals, image: p.signalsFilter, text: 'We designed a digital filter in MATLAB to remove a 100 Hz ripple from a simulated 5 V power supply.', learned: 'The ripple disappeared, but the filter took a moment to settle. Cleaner signals cost a little time.' },
   { name: 'Semiconductors', when: 'Fall 2025', title: 'Three materials under pressure', where: 'Solid-State Devices project, with a partner', report: reports.devices, image: p.semiconductor, text: 'We used Python to compare silicon, silicon carbide and indium arsenide across a wide range of temperatures.', learned: 'Silicon carbide holds up best in heat, which is why it’s used in high-power electronics.' },
 ]
+
+// The five parts of the "Power up the board" intro game, in any order the visitor likes.
+export const intro = [
+  { name: 'Learn', photo: p.headshot, title: 'I’m always learning', text: 'I’m an electrical engineering senior at Howard University with a 3.79 GPA.' },
+  { name: 'Build', photo: p.built, title: 'I build real hardware', text: 'I designed and soldered this high-power switch board at The Aerospace Corporation.' },
+  { name: 'Test', photo: p.chipBench, title: 'I find out what’s wrong', text: 'When my team’s own chip came back from the factory, I led the testing.' },
+  { name: 'Lead', photo: p.ieeeFair, title: 'I bring people along', text: 'I’m president of IEEE at Howard, and I lead a four-person amplifier team.' },
+  { name: 'Serve', photo: p.portrait, title: 'I do it for others', text: 'My faith guides my work. I want what I build to do good for other people.' },
+]

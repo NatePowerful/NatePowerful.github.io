@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import Cards from './Cards.jsx'
+import Count from './Count.jsx'
 import Featured from './Featured.jsx'
 import Hero, { RisingName } from './Hero.jsx'
+import Intro from './Intro.jsx'
 import Learning from './Learning.jsx'
 import Lightbox from './Lightbox.jsx'
 import Reports from './Reports.jsx'
@@ -9,12 +11,13 @@ import Research from './Research.jsx'
 import Scroller from './Scroller.jsx'
 import Sheet from './Sheet.jsx'
 import Timeline from './Timeline.jsx'
+import ToolBalls from './ToolBalls.jsx'
 import useReveal from './useReveal.js'
 import { collage, library, photos, projects, timeline, tools } from './content.js'
 
 const EMAIL = 'nathanielcrosse1@gmail.com'
 const RESUME = './Nathaniel_Crosse_Resume.pdf'
-const GLANCE = [[3, 'summers in industry'], [projects.length, 'projects'], [library.length, 'reports and presentations'], ['3.79', 'GPA']]
+const GLANCE = [[3, 'summers in industry'], [projects.length, 'projects'], [library.length, 'reports and presentations'], [3.79, 'GPA']]
 const SECTIONS = ['projects', 'coursework', 'research', 'reports', 'timeline', 'contact']
 
 // Tells the menu which section is on screen.
@@ -36,6 +39,7 @@ function useCurrentSection() {
 export default function App() {
   const [viewer, setViewer] = useState(null)
   const [project, setProject] = useState(null)
+  const [playing, setPlaying] = useState(false)
   const current = useCurrentSection()
   useReveal()
   const openPhoto = (items, index) => setViewer({ items, index })
@@ -46,7 +50,7 @@ export default function App() {
         <nav aria-label="Main">{SECTIONS.map((id) => (
           <a key={id} href={`#${id}`} aria-current={current === id ? 'true' : undefined}>{id[0].toUpperCase() + id.slice(1)}</a>
         ))}</nav>
-      </div></header>
+      </div><div className="progress" aria-hidden="true" /></header>
 
       <main id="top">
         <Hero>
@@ -56,7 +60,7 @@ export default function App() {
             <blockquote>“Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven.”</blockquote>
             <figcaption>Matthew 5:16</figcaption>
           </figure>
-          <div className="links"><a className="button" href="#projects">See my work</a><a href={RESUME}>Resume</a><a href={`mailto:${EMAIL}`}>Email me</a></div>
+          <div className="links"><button className="button play" onClick={() => setPlaying(true)}>Play my 30-second intro</button><a href="#projects">See my work</a><a href={RESUME}>Resume</a><a href={`mailto:${EMAIL}`}>Email me</a></div>
         </Hero>
 
         <div className="aqua opening">
@@ -64,7 +68,7 @@ export default function App() {
           <img src={photos.headshot.src} alt={photos.headshot.alt} />
           <p>I’m an electrical engineering senior at Howard University. I design circuit boards, helped take a chip from code to silicon, and test what I build until I understand how it behaves. I’ve spent three summers in industry at Aerospace, PEPCO and GSK.</p>
         </div>
-        <dl className="wrap glance" data-reveal>{GLANCE.map(([n, what]) => <div key={what}><dt>{what}</dt><dd>{n}</dd></div>)}</dl>
+        <dl className="wrap glance" data-reveal>{GLANCE.map(([n, what]) => <div key={what}><dt>{what}</dt><dd><Count to={n} /></dd></div>)}</dl>
         <Scroller className="photos" label="Photos">
           {collage.map((item, i) => (
             <button key={item.src} className={`tile ${item.size}`} onClick={() => openPhoto(collage, i)} aria-label={`Open photo: ${item.caption}`}><img src={item.src} alt="" /><span aria-hidden="true">{item.caption}</span></button>
@@ -101,6 +105,7 @@ export default function App() {
 
         <section id="tools" className="aqua"><div className="wrap">
           <h2 data-reveal>Tools. <span>What I’ve built with each one.</span></h2>
+          <ToolBalls />
           <dl className="tiles" data-reveal>{tools.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div></section>
       </main>
@@ -115,6 +120,7 @@ export default function App() {
         <p className="soft">{EMAIL}</p>
       </div></footer>
 
+      {playing && <Intro resume={RESUME} onClose={(to) => { setPlaying(false); if (to) document.getElementById(to).scrollIntoView() }} />}
       {project && <Sheet item={projects.find((x) => x.id === project)} onClose={() => setProject(null)} onPhoto={openPhoto} />}
       {viewer && <Lightbox {...viewer} onMove={(index) => setViewer({ ...viewer, index })} onClose={() => setViewer(null)} />}
     </>
