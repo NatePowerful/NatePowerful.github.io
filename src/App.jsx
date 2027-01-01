@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import Cards from './Cards.jsx'
 import Count from './Count.jsx'
 import Featured from './Featured.jsx'
@@ -14,6 +14,12 @@ import Timeline from './Timeline.jsx'
 import ToolBalls from './ToolBalls.jsx'
 import useReveal from './useReveal.js'
 import { collage, library, photos, projects, timeline, tools } from './content.js'
+
+// The 3D story is a large download, so it loads only when someone is about to play it.
+const loadStory = () => import('./Story.jsx')
+const Story = lazy(() => loadStory().catch(() => import('./Intro.jsx')))
+// Visitors who prefer less motion, or whose browser can't draw 3D, get the flat version.
+const canPlay3D = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !!document.createElement('canvas').getContext('webgl2')
 
 const EMAIL = 'nathanielcrosse1@gmail.com'
 const RESUME = './Nathaniel_Crosse_Resume.pdf'
@@ -60,10 +66,10 @@ export default function App() {
             <blockquote>“Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven.”</blockquote>
             <figcaption>Matthew 5:16</figcaption>
           </figure>
-          <div className="links"><button className="button play" onClick={() => setPlaying(true)}>Play my 30-second intro</button><a href="#projects">See my work</a><a href={RESUME}>Resume</a><a href={`mailto:${EMAIL}`}>Email me</a></div>
+          <div className="links"><button className="button play" onPointerEnter={loadStory} onFocus={loadStory} onClick={() => setPlaying(canPlay3D() ? '3d' : 'flat')}>Play my story</button><a href="#projects">See my work</a><a href={RESUME}>Resume</a><a href={`mailto:${EMAIL}`}>Email me</a></div>
         </Hero>
 
-        <div className="aqua opening">
+        <div className="aqua opening" id="about">
         <div className="wrap about" data-reveal>
           <img src={photos.headshot.src} alt={photos.headshot.alt} />
           <p>I’m an electrical engineering senior at Howard University. I design circuit boards, helped take a chip from code to silicon, and test what I build until I understand how it behaves. I’ve spent three summers in industry at Aerospace, PEPCO and GSK.</p>
@@ -120,7 +126,10 @@ export default function App() {
         <p className="soft">{EMAIL}</p>
       </div></footer>
 
-      {playing && <Intro resume={RESUME} onClose={(to) => { setPlaying(false); if (to) document.getElementById(to).scrollIntoView() }} />}
+      {playing && <Suspense fallback={<p className="tuning over">Tuning up…</p>}>{(() => {
+        const Game = playing === '3d' ? Story : Intro
+        return <Game resume={RESUME} onClose={(to) => { setPlaying(false); if (to) document.getElementById(to).scrollIntoView() }} />
+      })()}</Suspense>}
       {project && <Sheet item={projects.find((x) => x.id === project)} onClose={() => setProject(null)} onPhoto={openPhoto} />}
       {viewer && <Lightbox {...viewer} onMove={(index) => setViewer({ ...viewer, index })} onClose={() => setViewer(null)} />}
     </>

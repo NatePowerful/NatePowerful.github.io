@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { intro, photos } from './content.js'
+import Ending from './Ending.jsx'
+import { intro } from './content.js'
 
 // "Power up the board": guide a spark to five parts of a circuit. Each one says something about Nathaniel.
 // Places are fractions of the board, for wide and tall screens.
@@ -159,13 +160,7 @@ export default function Intro({ resume, onClose }) {
           {all ? <div className="end"><p className="hint">Touch a part to see it again</p><button ref={next} className="button" onClick={finish}>Finish</button></div> : <p className="hint">{bumped ? 'Static! Keep going.' : part ? `${intro.length - lit.length} to go` : ''}</p>}
         </div>
       </> : (
-        <div className="powered">
-          <img src={photos.headshot.src} alt={photos.headshot.alt} />
-          <p className="label">Board powered in {done} seconds</p>
-          <h2>Nice to meet you. I’m Nathaniel.</h2>
-          <p className="intro">I learn by building, test what I build, and want all of it to serve other people.</p>
-          <div className="links"><button ref={next} className="button" onClick={() => leave('projects')}>See my work</button><a href={resume}>Resume</a><button className="text" onClick={again}>Play again</button></div>
-        </div>
+        <Ending label={`Board powered in ${done} seconds`} resume={resume} first={next} onWork={() => leave('about')} onAgain={again} />
       )}
     </dialog>
   )
