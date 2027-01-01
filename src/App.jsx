@@ -67,12 +67,12 @@ export default function App() {
           ))}
         </Scroller>
 
-        <section id="projects" className="blue">
+        <section id="projects" className="teal">
           <h2 className="wrap" data-reveal>Projects. <span>Pick one to look inside.</span></h2>
           <Cards projects={projects} onOpen={setProject} />
         </section>
 
-        <section id="coursework" className="mint">
+        <section id="coursework" className="deep">
           <h2 className="wrap" data-reveal>Coursework. <span>What the labs taught me.</span></h2>
           <Learning onPhoto={openPhoto} />
         </section>
@@ -82,17 +82,17 @@ export default function App() {
           <Research onPhoto={openPhoto} />
         </section>
 
-        <section id="reports" className="blue">
+        <section id="reports" className="deep">
           <h2 className="wrap" data-reveal>Reports. <span>My original work, in full.</span></h2>
           <Reports onSlides={openPhoto} />
         </section>
 
-        <section id="timeline" className="mint">
+        <section id="timeline" className="teal">
           <h2 className="wrap" data-reveal>Timeline. <span>How I got here.</span></h2>
           <Timeline items={timeline} onPhoto={openPhoto} onProject={setProject} />
         </section>
 
-        <section id="tools" className="teal"><div className="wrap">
+        <section id="tools" className="deep"><div className="wrap">
           <h2 data-reveal>Tools. <span>What I’ve built with each one.</span></h2>
           <dl className="tiles" data-reveal>{tools.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div></section>

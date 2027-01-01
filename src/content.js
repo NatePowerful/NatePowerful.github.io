@@ -31,6 +31,9 @@ export const photos = {
   scope: photo('switch-scope', 'Oscilloscope screen showing switching waveforms', 'The switch turning on. Current is pink and gate voltage is blue.'),
   schematic: photo('switch-schematic', 'Printed schematic with handwritten notes', 'My working schematic, marked up during assembly.'),
   chip: photo('chip', 'Silicon chip wired into its package, seen through a microscope', "Our team's neural-network chip under the microscope."),
+  chipFloorplan: photo('chip-floorplan', 'Chip outline with connection pads around an empty center', 'Our chip’s floor plan, with its connections around the edge.'),
+  chipPower: photo('chip-power', 'Chip layout with a grid of orange power lines', 'The power grid that feeds every part of the chip.'),
+  chipRouted: photo('chip-routed', 'Chip layout filled with colored wiring', 'The chip with its wiring in place.'),
   chipBench: photo('chip-bench', 'Chip socket on a breadboard with probes attached', 'The chip test setup, with a socket, Arduino Nano and scope probes.'),
   chipScope: photo('chip-scope', 'Oscilloscope decoding a serial signal', "Reading the chip's serial output."),
   classD: photo('class-d', '3D render of the Class-D amplifier circuit board', '3D render of my Class-D amplifier layout in KiCad.'),
@@ -69,6 +72,7 @@ const p = photos
 const deck = (name, title, count) => Array.from({ length: count }, (_, i) => photo(`slides-${name}-${i + 1}`, `Slide ${i + 1} of ${title}`, `${title}, slide ${i + 1} of ${count}`))
 export const talks = {
   vr: deck('pit10', 'VR training for underground safety', 5),
+  chip: deck('ic', 'Our chip’s final presentation', 6),
   vrCheckIn: deck('pit2', 'VR safety research check-in', 5),
 }
 
@@ -99,6 +103,7 @@ export const reports = {
 // Original reports and presentations. `file` opens a PDF and `slides` opens the slide viewer.
 export const library = [
   { topic: 'Research', title: 'VR safety training at PEPCO', about: 'Research poster, 2025', image: p.vrPoster, file: reports.vr },
+  { topic: 'Chip design', title: 'Our neural-network chip', about: 'IC design team presentation, 6 slides, spring 2026', image: talks.chip[4], slides: talks.chip },
   { topic: 'Chip design', title: 'RISC-V processor', about: 'Final report, fall 2025', image: p.riscvDesign, file: reports.riscv },
   { topic: 'Circuits and systems', title: 'Low-pass filter design', about: 'Final project with Chase Adams, spring 2026', image: p.signalsFilter, file: reports.signals },
   { topic: 'Research', title: 'VR training for underground safety', about: 'Presentation, 5 slides, 2025', image: talks.vr[0], slides: talks.vr },
@@ -139,7 +144,8 @@ export const projects = [
       'Traced the debug port’s silence to one pin that was never wired inside the package.',
       'Ruled out the clock, supply, inputs and single bad chips. We’re still narrowing down the main fault, which appears to be built into the design.',
     ],
-    gallery: [p.chip, p.chipBench, p.chipScope],
+    gallery: [p.chip, p.chipFloorplan, p.chipPower, p.chipRouted, p.chipBench, p.chipScope],
+    slides: talks.chip,
     link: ['See the team’s code', 'https://github.com/dimi11433/FPGA_FeedForwardNetwork'],
   },
   {
@@ -218,7 +224,7 @@ export const timeline = [
   { when: 'Fall 2025', short: 'VLSI lab', kind: 'Project', title: 'Finding a chip’s sweet spot', where: 'Howard University VLSI course', text: 'I simulated chains of one to five inverters driving a heavy load. Three stages were the best choice, cutting both delay and energy by about 75% compared with one.', photos: [p.vlsiStages], link: ['Read my lab report (PDF)', reports.vlsi5] },
   { when: 'Late 2025', short: 'Class-D amp', kind: 'Project', title: 'Class-D amplifier begins', where: 'Howard University with The Aerospace Corporation', text: 'I started leading a four-person team building an efficient audio amplifier from scratch.', photos: [p.classDBuilt], project: 'classd' },
   { when: 'Early 2026', short: 'Cadence', kind: 'Project', title: 'First circuits in Cadence', where: 'Howard University Advanced IC Design', text: 'I learned Cadence Virtuoso by designing and simulating logic gates from individual transistors.', photos: [p.norSketch], project: 'gates' },
-  { when: 'Spring 2026', short: 'Our chip', kind: 'Project', title: 'Our chip goes to fabrication', where: 'Howard University', text: 'Our team finished its neural-network chip and sent it to be made. I designed the debug port that lets us see inside it.', photos: [p.chip], project: 'chip' },
+  { when: 'Spring 2026', short: 'Our chip', kind: 'Project', title: 'Our chip goes to fabrication', where: 'Howard University', text: 'Our team finished its neural-network chip and sent it to be made. I designed the debug port that lets us see inside it.', photos: [p.chipRouted, p.chipFloorplan, p.chipPower], project: 'chip' },
   { when: 'Summer 2026', short: 'Aerospace', kind: 'Work', title: 'The Aerospace Corporation', where: 'Analog and Power Systems Intern, El Segundo, CA', text: 'I designed, built and tested a high-speed switching board that engineers can reuse. I also led the power system design for a satellite communications concept study.', photos: [p.built, p.bench, p.scope], project: 'switch' },
   { when: 'Fall 2026', short: 'Sky Bison', kind: 'Project', title: 'Sky Bison senior design', where: 'Howard University, RTX student competition', text: 'My five-person team is designing a drone and a ground robot that find and retrieve a target together without GPS. I’m on the ground robot team.' },
   { when: 'Fall 2026', short: 'Sensors', kind: 'Project', title: 'A sensor network that listens', where: 'Howard University', text: 'I went from blinking an LED to running one node of a wireless network that reacts to an AI’s decisions.', photos: [p.sensorNode, p.sensorHub, p.sensorTraffic], project: 'sensors' },
