@@ -3,16 +3,17 @@ import Cards from './Cards.jsx'
 import Hero, { RisingName } from './Hero.jsx'
 import Learning from './Learning.jsx'
 import Lightbox from './Lightbox.jsx'
+import Reports from './Reports.jsx'
 import Research from './Research.jsx'
 import Scroller from './Scroller.jsx'
 import Sheet from './Sheet.jsx'
 import Timeline from './Timeline.jsx'
 import useReveal from './useReveal.js'
-import { collage, photos, projects, reports, timeline, tools } from './content.js'
+import { collage, photos, projects, timeline, tools } from './content.js'
 
 const EMAIL = 'nathanielcrosse1@gmail.com'
 const RESUME = './Nathaniel_Crosse_Resume.pdf'
-const SECTIONS = ['projects', 'coursework', 'research', 'timeline', 'contact']
+const SECTIONS = ['projects', 'coursework', 'research', 'reports', 'timeline', 'contact']
 
 // Tells the menu which section is on screen.
 function useCurrentSection() {
@@ -71,7 +72,7 @@ export default function App() {
           <Cards projects={projects} onOpen={setProject} />
         </section>
 
-        <section id="coursework" className="navy">
+        <section id="coursework" className="tint">
           <h2 className="wrap" data-reveal>Coursework. <span>What the labs taught me.</span></h2>
           <Learning onPhoto={openPhoto} />
         </section>
@@ -81,25 +82,23 @@ export default function App() {
           <Research onPhoto={openPhoto} />
         </section>
 
-        <section id="timeline" className="navy">
+        <section id="reports" className="tint">
+          <h2 className="wrap" data-reveal>Reports. <span>My original work, in full.</span></h2>
+          <Reports onSlides={openPhoto} />
+        </section>
+
+        <section id="timeline">
           <h2 className="wrap" data-reveal>Timeline. <span>How I got here.</span></h2>
           <Timeline items={timeline} onPhoto={openPhoto} onProject={setProject} />
         </section>
 
-        <section id="tools"><div className="wrap">
+        <section id="tools" className="tint"><div className="wrap">
           <h2 data-reveal>Tools. <span>What I’ve built with each one.</span></h2>
           <dl className="tiles" data-reveal>{tools.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          <h3 className="sub">Read my work</h3>
-          <div className="reports">
-            <a href={reports.switch}><b>Floating switch</b><span>Project summary, 1 page</span></a>
-            <a href={reports.vlsi}><b>Speed and energy in chip design</b><span>Project summary, 1 page</span></a>
-            <a href={reports.vr}><b>VR safety training at PEPCO</b><span>Research poster</span></a>
-            <a href={RESUME}><b>My resume</b><span>1 page</span></a>
-          </div>
         </div></section>
       </main>
 
-      <footer id="contact" className="navy"><div className="wrap">
+      <footer id="contact"><div className="wrap">
         <h2 data-reveal>Let’s build something.</h2>
         <div className="links">
           <a className="button" href={`mailto:${EMAIL}`}>Email me</a>

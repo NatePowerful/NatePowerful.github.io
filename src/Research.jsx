@@ -1,4 +1,4 @@
-import { photos, reports } from './content.js'
+import { photos, reports, talks } from './content.js'
 
 const VOTES = [['5 to 10 years', 22, 2], ['10 to 20 years', 4, 0], ['20+ years', 2, 2]]
 
@@ -11,7 +11,10 @@ export default function Research({ onPhoto }) {
           <h3>Would VR make utility work safer?</h3>
           <p className="intro">During my PEPCO internship, I surveyed 32 employees and interviewed field workers about training for dangerous jobs in virtual reality. 28 of them supported it.</p>
           <p className="learned"><b>What I found</b>Workers with over 20 years on the job were split evenly. They valued hands-on practice, so I recommended blending VR with it instead of replacing it.</p>
-          <a className="text" href={reports.vr}>See my research poster (PDF)</a>
+          <div className="links">
+            <button className="button" onClick={() => onPhoto(talks.vr, 0)}>View my slides</button>
+            <a href={reports.vr} target="_blank" rel="noreferrer">Read the poster (PDF)</a>
+          </div>
         </div>
         <div className="votes">
           <p><b>Support for VR training, by experience</b></p>
@@ -20,6 +23,16 @@ export default function Research({ onPhoto }) {
           ))}
           <button className="visual" onClick={() => onPhoto([photos.vrPoster], 0)} aria-label="Enlarge my research poster"><img src={photos.vrPoster.src} alt={photos.vrPoster.alt} /></button>
         </div>
+      </article>
+      <article data-reveal>
+        <div>
+          <p className="label">Howard University with Dr. Hassan Salmani, fall 2026</p>
+          <h3>Can small sensors work as a team?</h3>
+          <p className="intro">I kept a research journal as I went from one blinking light to a wireless network of sensors that reacts to an AI’s decisions.</p>
+          <p className="learned"><b>What I found</b>My sensor was the noisiest in the group, because it reads whatever is in front of it, including a passing hand. Averaging its readings is my next step.</p>
+          <div className="links"><a className="button" href={reports.journal} target="_blank" rel="noreferrer">Read my journal (PDF)</a></div>
+        </div>
+        <button className="photo" onClick={() => onPhoto([photos.sensorNode, photos.sensorHub, photos.sensorButtons, photos.sensorTraffic], 0)} aria-label="See photos of the sensor network"><img src={photos.sensorNode.src} alt={photos.sensorNode.alt} /></button>
       </article>
       <article data-reveal>
         <div>

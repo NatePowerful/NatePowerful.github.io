@@ -12,11 +12,12 @@ export default function Learning({ onPhoto }) {
       <article className="lesson" key={course.name}>
         <h3>{course.title}</h3>
         <p className="soft">{course.where}</p>
-        {course.steps ? <Steps steps={course.steps} onPhoto={onPhoto} link={course.link} /> : (
+        {course.steps ? <Steps steps={course.steps} onPhoto={onPhoto} /> : (
           <>
-            <Visual item={course.image} onPhoto={onPhoto} />
             <p className="intro">{course.text}</p>
+            <Visual item={course.image} onPhoto={onPhoto} />
             <p className="learned"><b>What I learned</b>{course.learned}</p>
+            <ReportLink file={course.report} />
           </>
         )}
       </article>
@@ -24,12 +25,14 @@ export default function Learning({ onPhoto }) {
   )
 }
 
+const ReportLink = ({ file }) => <a className="text" href={file} target="_blank" rel="noreferrer">Read my original report (PDF)</a>
+
 function Visual({ item, onPhoto }) {
   return <button className="visual" onClick={() => onPhoto([item], 0)} aria-label={`Enlarge: ${item.caption}`}><img src={item.src} alt={item.alt} /></button>
 }
 
 // The chip course, told as five steps from one transistor to a working adder.
-function Steps({ steps, onPhoto, link }) {
+function Steps({ steps, onPhoto }) {
   const [at, setAt] = useState(0)
   const step = steps[at]
   return (
@@ -38,10 +41,11 @@ function Steps({ steps, onPhoto, link }) {
         <li key={s.name}><button aria-current={i === at ? 'step' : undefined} onClick={() => setAt(i)}><b>{i + 1}</b>{s.name}</button></li>
       ))}</ol>
       <div className="step" key={step.name}>
-        {step.compare ? <Compare {...step.compare} /> : <Visual item={step.image} onPhoto={onPhoto} />}
         <p className="intro">{step.text}</p>
+        {step.compare && <Compare {...step.compare} />}
+        <Visual item={step.image} onPhoto={onPhoto} />
         <p className="learned"><b>What I learned</b>{step.learned}</p>
-        {step.link && <a className="text" href={link[1]}>{link[0]}</a>}
+        <ReportLink file={step.report} />
       </div>
     </>
   )

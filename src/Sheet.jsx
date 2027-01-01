@@ -34,7 +34,10 @@ export default function Sheet({ item, onClose, onPhoto }) {
           </figure>
         )}
         {item.demo && <PulseDemo />}
-        {item.link && <a className="button" href={item.link[1]}>{item.link[0]}</a>}
+        <div className="links">
+          {item.link && <a className="button" href={item.link[1]} target="_blank" rel="noreferrer">{item.link[0]}</a>}
+          {item.code && <a href={item.code[1]} target="_blank" rel="noreferrer">{item.code[0]}</a>}
+        </div>
       </div>
     </dialog>
   )
