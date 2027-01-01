@@ -35,6 +35,7 @@ export const photos = {
   chipPower: photo('chip-power', 'Chip layout with a grid of orange power lines', 'The power grid that feeds every part of the chip.'),
   chipRouted: photo('chip-routed', 'Chip layout filled with colored wiring', 'The chip with its wiring in place.'),
   chipBench: photo('chip-bench', 'Chip socket on a breadboard with probes attached', 'The chip test setup, with a socket, Arduino Nano and scope probes.'),
+  chipPin24: photo('chip-pin24', 'Microscope view of the chip and its tiny wires, with one circled corner contact', 'The circled contact is the debug clock pin. It has no wire.'),
   chipScope: photo('chip-scope', 'Oscilloscope decoding a serial signal', "Reading the chip's serial output."),
   classD: photo('class-d', '3D render of the Class-D amplifier circuit board', '3D render of my Class-D amplifier layout in KiCad.'),
   classDBuilt: photo('class-d-built', 'Purple amplifier circuit board wired to a speaker', 'The built amplifier on the bench, wired to its speaker.'),
@@ -73,6 +74,7 @@ const deck = (name, title, count) => Array.from({ length: count }, (_, i) => pho
 export const talks = {
   vr: deck('pit10', 'VR training for underground safety', 5),
   chip: deck('ic', 'Our chip’s final presentation', 6),
+  traffic: deck('reps', 'Traffic signal cyberattack research', 7),
   vrCheckIn: deck('pit2', 'VR safety research check-in', 5),
 }
 
@@ -98,10 +100,13 @@ export const reports = {
   vlsi5: pdf('VLSI_Lab_5_Energy_vs_Delay'), adder: pdf('VLSI_Final_Project_Adder'), riscv: pdf('RISC-V_Final_Report'),
   devices: pdf('Semiconductor_Device_Equations'), signals: pdf('Low_Pass_Filter_Final_Project'), power: pdf('Power_Flow_Between_Two_Sources'),
   regulator: pdf('Altium_Voltage_Regulator'), journal: pdf('Embedded_Systems_Research_Journal'), vr: pdf('VR_Safety_Training_Poster'),
+  chip: pdf('Chip_Bring-Up_Final_Paper'),
 }
 
 // Original reports and presentations. `file` opens a PDF and `slides` opens the slide viewer.
 export const library = [
+  { topic: 'Chip design', title: 'Testing and debugging our chip', about: 'Team final paper, 54 pages, fall 2026', image: p.chipPin24, file: reports.chip },
+  { topic: 'Research', title: 'Catching cyberattacks on traffic signals', about: 'Team presentation, REPS showcase, 7 slides, fall 2026', image: talks.traffic[0], slides: talks.traffic },
   { topic: 'Research', title: 'VR safety training at PEPCO', about: 'Research poster, 2025', image: p.vrPoster, file: reports.vr },
   { topic: 'Chip design', title: 'Our neural-network chip', about: 'IC design team presentation, 6 slides, spring 2026', image: talks.chip[4], slides: talks.chip },
   { topic: 'Chip design', title: 'RISC-V processor', about: 'Final report, fall 2025', image: p.riscvDesign, file: reports.riscv },
@@ -154,8 +159,9 @@ export const projects = [
       'Traced the debug port’s silence to one pin that was never wired inside the package.',
       'Ruled out the clock, supply, inputs and single bad chips. We’re still narrowing down the main fault, which appears to be built into the design.',
     ],
-    gallery: [p.chip, p.chipFloorplan, p.chipPower, p.chipRouted, p.chipBench, p.chipScope],
+    gallery: [p.chip, p.chipFloorplan, p.chipPower, p.chipRouted, p.chipBench, p.chipScope, p.chipPin24],
     slides: talks.chip,
+    report: ['Read our final paper (PDF)', reports.chip],
     link: ['See the team’s code', 'https://github.com/dimi11433/FPGA_FeedForwardNetwork'],
   },
   {

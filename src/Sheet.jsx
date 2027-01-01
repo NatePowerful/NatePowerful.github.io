@@ -36,6 +36,7 @@ export default function Sheet({ item, onClose, onPhoto }) {
         {item.demo && <PulseDemo />}
         <div className="links">
           {item.link && <a className="button" href={item.link[1]} target="_blank" rel="noreferrer">{item.link[0]}</a>}
+          {item.report && <a href={item.report[1]} target="_blank" rel="noreferrer">{item.report[0]}</a>}
           {item.slides && <button className="text" onClick={() => onPhoto(item.slides, 0)}>View our slides</button>}
           {item.code && <a href={item.code[1]} target="_blank" rel="noreferrer">{item.code[0]}</a>}
         </div>

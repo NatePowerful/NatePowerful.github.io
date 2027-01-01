@@ -248,3 +248,4 @@ section.slate{background:linear-gradient(var(--aqua),var(--slate) var(--blend))}
 }
 @media(prefers-reduced-motion:reduce){
 html{scroll-behavior:auto}*{animation:none!important;transition:none!important}.reveals [data-reveal]{opacity:1;transform:none}}
+.gallery .main img[src*='chip-pin24']{object-position:50% 100%}

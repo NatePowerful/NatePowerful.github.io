@@ -40,6 +40,8 @@ export default function Research({ onPhoto }) {
           <h3>Can we catch a hacked traffic light?</h3>
           <p className="intro">I’m on a research team studying how to spot cyberattacks on traffic signals. We test attacks on a digital copy of a real Virginia intersection, so nothing touches live equipment.</p>
           <p className="learned"><b>Why it’s hard</b>Normal changes to a signal can look a lot like an attack, so a good detector has to tell them apart.</p>
+          <p className="learned"><b>What we found so far</b>In simulation, having an AI read the maintenance notes cut false alarms on planned work from 19% to under 1%. The cost was small: attacks caught went from 74% to 71%.</p>
+          <div className="links"><button className="button" onClick={() => onPhoto(talks.traffic, 0)}>View our slides</button></div>
         </div>
         <div className="signal" aria-hidden="true"><i /><i /><i /></div>
       </article>
