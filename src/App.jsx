@@ -67,32 +67,32 @@ export default function App() {
           ))}
         </Scroller>
 
-        <section id="projects">
+        <section id="projects" className="blue">
           <h2 className="wrap" data-reveal>Projects. <span>Pick one to look inside.</span></h2>
           <Cards projects={projects} onOpen={setProject} />
         </section>
 
-        <section id="coursework" className="tint">
+        <section id="coursework" className="mint">
           <h2 className="wrap" data-reveal>Coursework. <span>What the labs taught me.</span></h2>
           <Learning onPhoto={openPhoto} />
         </section>
 
-        <section id="research">
+        <section id="research" className="teal">
           <h2 className="wrap" data-reveal>Research. <span>Questions I’ve worked on.</span></h2>
           <Research onPhoto={openPhoto} />
         </section>
 
-        <section id="reports" className="tint">
+        <section id="reports" className="blue">
           <h2 className="wrap" data-reveal>Reports. <span>My original work, in full.</span></h2>
           <Reports onSlides={openPhoto} />
         </section>
 
-        <section id="timeline">
+        <section id="timeline" className="mint">
           <h2 className="wrap" data-reveal>Timeline. <span>How I got here.</span></h2>
           <Timeline items={timeline} onPhoto={openPhoto} onProject={setProject} />
         </section>
 
-        <section id="tools" className="tint"><div className="wrap">
+        <section id="tools" className="teal"><div className="wrap">
           <h2 data-reveal>Tools. <span>What I’ve built with each one.</span></h2>
           <dl className="tiles" data-reveal>{tools.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div></section>
