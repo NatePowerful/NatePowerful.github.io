@@ -12,7 +12,7 @@ export const openingVideo = openings['./video/opening.mp4'] ?? null
 
 export const photos = {
   headshot: photo('headshot', 'Nathaniel Crosse'),
-  portrait: photo('portrait', 'Nathaniel Crosse in a black suit, seated outdoors', 'Nathaniel Crosse.'),
+  portrait: photo('portrait', 'Nathaniel Crosse in a black suit, seated outdoors', 'Running for freshman council at Howard.'),
   panel: photo('panel', 'Three panelists seated on a stage', 'A panel discussion on stage.'),
   beyaGroup: photo('beya-group', 'Four students in business attire', 'With fellow students at BEYA, 2026.'),
   pepcoField: photo('pepco-field', 'Nathaniel in a hard hat and safety glasses beside large electrical equipment', 'On site during my PEPCO internship.'),
@@ -231,7 +231,7 @@ export const projects = [
 
 // kind is Work, Project or Leadership. `project` links to a card above.
 export const timeline = [
-  { when: 'Fall 2023', short: 'Class council', kind: 'Leadership', title: 'Freshman council president', where: 'Howard College of Engineering and Architecture', text: 'My first leadership role at Howard. I led eight events for more than 40 first-year engineering students.' },
+  { when: 'Fall 2023', short: 'Class council', kind: 'Leadership', title: 'Freshman council president', where: 'Howard College of Engineering and Architecture', text: 'My first leadership role at Howard. I led eight events for more than 40 first-year engineering students.', photos: [p.portrait] },
   { when: 'Summer 2024', short: 'GSK', kind: 'Work', title: 'GSK', where: 'Critical Utilities Engineering Intern, Rockville, MD', text: 'I replaced a motor drive on a cleanroom heating system, reducing the risk of 4 to 8 hours of downtime. I also built the parts list and spares inventory for the clean-steam generator.', photos: [p.gskTeam] },
   { when: 'Fall 2024', short: 'IEEE mentor', kind: 'Leadership', title: 'IEEE technical mentor', where: 'Howard University', text: 'I taught hands-on workshops in circuit board design and FPGAs, and organized a machine learning event for more than 25 people.' },
   { when: 'April 2025', short: 'FPGA game', kind: 'Project', title: 'An asteroid game in hardware', where: 'Howard University Advanced Digital Systems', text: 'I built an asteroid game on an FPGA in VHDL, with collision detection and live scoring, and presented how it works to more than 30 students.' },
@@ -245,7 +245,7 @@ export const timeline = [
   { when: 'Fall 2026', short: 'Sensors', kind: 'Project', title: 'A sensor network that listens', where: 'Howard University', text: 'I went from blinking an LED to running one node of a wireless network that reacts to an AI’s decisions.', photos: [p.sensorNode, p.sensorHub, p.sensorTraffic], project: 'sensors' },
   { when: 'Fall 2026', short: 'IEEE president', kind: 'Leadership', title: 'IEEE president', where: 'Howard University', text: 'I plan technical events and work with industry partners. I’m also an NSBE senator and a CodePath Tech Fellow, helping students debug their projects.', photos: [p.ieeeFair, p.panel] },
   { when: 'Late 2026', short: 'Chip testing', kind: 'Project', title: 'Bringing our chip to life', where: 'Howard University', text: 'I led bench testing of three chips, and designed a voltage regulator board in Altium while we waited for them to arrive.', photos: [p.chipBench, p.chipScope, p.regulator3d], project: 'chip' },
-  { when: 'May 2027', short: 'Graduation', kind: 'Next', title: 'Graduation', where: 'Howard University', text: 'B.S. in Electrical Engineering, with a 3.79 GPA so far.', photos: [p.portrait] },
+  { when: 'May 2027', short: 'Graduation', kind: 'Next', title: 'Expected graduation', where: 'Howard University', text: 'I’m on track to earn my B.S. in Electrical Engineering, with a 3.79 GPA so far.' },
 ]
 
 export const tools = [
